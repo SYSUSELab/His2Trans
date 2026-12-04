@@ -4,16 +4,10 @@
     "projects_compiled": 10,
     "projects_executed": 10,
     "projects_with_gtest_counts": 10,
-    "projects_with_rust_symbol_coverage": 9,
-    "semantic_projects_executed": 9,
     "tests_total": 259,
     "tests_passed": 252,
     "tests_failed": 7,
     "pass_rate": 0.972972972972973,
-    "semantic_tests_total": 255,
-    "semantic_tests_passed": 248,
-    "semantic_tests_failed": 7,
-    "semantic_pass_rate": 0.9725490196078431,
     "run_dir": "deepseek-v4-pro-ohos10-full-0613-1",
     "projects": [
       "host__25c1898e1626",
@@ -254,12 +248,6 @@
       },
       "staticlib": "/tmp/paper_ohos_c_gtest_host__25c1898e1626_3_lvamg7/build/crate/target/release/libhost__25c1898e1626.a",
       "staticlib_symbol_count": 343,
-      "test_symbols_from_rust_staticlib": [
-        "HdfCloseVdi",
-        "HdfGetVdiVersion",
-        "HdfLoadVdi"
-      ],
-      "rust_symbols_covered": true,
       "securec_build": [
         {
           "cmd": [
@@ -8013,13 +8001,6 @@
       },
       "staticlib": "/tmp/paper_ohos_c_gtest_appverify_lite__e5ebe91a98b9_6ppw01j9/build/crate/target/release/libappverify_lite__e5ebe91a98b9.a",
       "staticlib_symbol_count": 354,
-      "test_symbols_from_rust_staticlib": [
-        "APPVERI_AppVerify",
-        "APPVERI_FreeVerifyRst",
-        "APPVERI_SetActsMode",
-        "APPVERI_SetDebugMode"
-      ],
-      "rust_symbols_covered": true,
       "securec_build": [
         {
           "cmd": [
@@ -30416,15 +30397,6 @@
       },
       "staticlib": "/tmp/paper_ohos_c_gtest_manager__c248934e0221_tlz_ttzv/build/crate/target/release/libmanager__c248934e0221.a",
       "staticlib_symbol_count": 347,
-      "test_symbols_from_rust_staticlib": [
-        "DevSvcManagerAddService",
-        "DevSvcManagerCreate",
-        "DevSvcManagerGetService",
-        "DevSvcManagerListAllService",
-        "DevSvcManagerListService",
-        "DevSvcManagerRemoveService"
-      ],
-      "rust_symbols_covered": true,
       "securec_build": [
         {
           "cmd": [
@@ -37921,17 +37893,6 @@
       },
       "staticlib": "/tmp/paper_ohos_c_gtest_shared__541f4e547bdb_oou7a0bf/build/crate/target/release/libshared__541f4e547bdb.a",
       "staticlib_symbol_count": 348,
-      "test_symbols_from_rust_staticlib": [
-        "HdfDeviceInfoConstruct",
-        "HdfDeviceInfoDelete",
-        "HdfDeviceInfoFreeInstance",
-        "HdfDeviceInfoNewInstance",
-        "HdfObjectManagerFreeObject",
-        "HdfObjectManagerGetObject",
-        "ServiceStatusMarshalling",
-        "ServiceStatusUnMarshalling"
-      ],
-      "rust_symbols_covered": true,
       "securec_build": [
         {
           "cmd": [
@@ -45885,34 +45846,6 @@
       },
       "staticlib": "/tmp/paper_ohos_c_gtest_posix__1b7f59c68bbc_2yj6y8bj/build/crate/target/release/libposix__1b7f59c68bbc.a",
       "staticlib_symbol_count": 365,
-      "test_symbols_from_rust_staticlib": [
-        "OsalDiffTime",
-        "OsalGetTime",
-        "OsalMDelay",
-        "OsalMSleep",
-        "OsalMemAllocAlign",
-        "OsalMemCalloc",
-        "OsalMemFree",
-        "OsalMutexDestroy",
-        "OsalMutexInit",
-        "OsalMutexLock",
-        "OsalMutexTimedLock",
-        "OsalMutexUnlock",
-        "OsalSemDestroy",
-        "OsalSemInit",
-        "OsalSemPost",
-        "OsalSemWait",
-        "OsalSleep",
-        "OsalSpinDestroy",
-        "OsalSpinInit",
-        "OsalSpinLock",
-        "OsalSpinUnlock",
-        "OsalThreadCreate",
-        "OsalThreadDestroy",
-        "OsalThreadStart",
-        "OsalUDelay"
-      ],
-      "rust_symbols_covered": true,
       "securec_build": [
         {
           "cmd": [
@@ -54675,51 +54608,6 @@
       },
       "staticlib": "/tmp/paper_ohos_c_gtest_common__89d5ecaafdff_iuary8by/build/crate/target/release/libcommon__89d5ecaafdff.a",
       "staticlib_symbol_count": 382,
-      "test_symbols_from_rust_staticlib": [
-        "AudioBytesToFrames",
-        "AudioCaptureClose",
-        "AudioCaptureOpen",
-        "AudioCapturePrepare",
-        "AudioCaptureTrigger",
-        "AudioDataBigEndianChange",
-        "AudioDmaBufAlloc",
-        "AudioDmaBufFree",
-        "AudioDmaConfigChannel",
-        "AudioDmaPause",
-        "AudioDmaPending",
-        "AudioDmaPointer",
-        "AudioDmaPrep",
-        "AudioDmaRequestChannel",
-        "AudioDmaResume",
-        "AudioDmaSubmit",
-        "AudioFormatToBitWidth",
-        "AudioHwParams",
-        "AudioPcmMmapRead",
-        "AudioPcmMmapWrite",
-        "AudioPcmPointer",
-        "AudioPcmRead",
-        "AudioPcmWrite",
-        "AudioRenderClose",
-        "AudioRenderOpen",
-        "AudioRenderPrepare",
-        "AudioRenderTrigger",
-        "AudioSetCaptureBufInfo",
-        "AudioSetPcmInfo",
-        "AudioSetRenderBufInfo",
-        "CodecGetConfigInfo",
-        "CodecGetDaiName",
-        "CodecGetServiceName",
-        "CodecSetConfigInfoOfControls",
-        "CodecSetCtlFunc",
-        "DaiCheckSampleRate",
-        "DaiDataFromCard",
-        "DaiGetConfigInfo",
-        "DaiSetConfigInfoOfControls",
-        "DspGetDaiName",
-        "DspGetServiceName",
-        "PlatformDataFromCard"
-      ],
-      "rust_symbols_covered": true,
       "securec_build": [
         {
           "cmd": [
@@ -64060,37 +63948,6 @@
       },
       "staticlib": "/tmp/paper_ohos_c_gtest_core__ef5242b7ab08_byf119sf/build/crate/target/release/libcore__ef5242b7ab08.a",
       "staticlib_symbol_count": 370,
-      "test_symbols_from_rust_staticlib": [
-        "AudioAddControl",
-        "AudioAddControls",
-        "AudioBindDaiLink",
-        "AudioCodecGetCtrlOps",
-        "AudioCodecReadReg",
-        "AudioCodecSetCtrlOps",
-        "AudioCodecWriteReg",
-        "AudioCpuDaiGetCtrlOps",
-        "AudioCpuDaiSetCtrlOps",
-        "AudioDaiReadReg",
-        "AudioDaiWriteReg",
-        "AudioFillConfigData",
-        "AudioGetCtrlOpsRReg",
-        "AudioGetCtrlOpsReg",
-        "AudioGetRegConfig",
-        "AudioHostCreateAndBind",
-        "AudioInfoCtrlOps",
-        "AudioKcontrolGetCodec",
-        "AudioKcontrolGetCpuDai",
-        "AudioRegisterCodec",
-        "AudioRegisterDsp",
-        "AudioSetCtrlOpsRReg",
-        "AudioSetCtrlOpsReg",
-        "AudioSocRegisterDai",
-        "AudioSocRegisterPlatform",
-        "AudioUpdateCodecRegBits",
-        "AudioUpdateDaiRegBits",
-        "GetCardInstance"
-      ],
-      "rust_symbols_covered": true,
       "securec_build": [
         {
           "cmd": [
@@ -72338,12 +72195,6 @@
       },
       "staticlib": "/tmp/paper_ohos_c_gtest_shared__12e38ea922f7_7jv0rd2m/build/crate/target/release/libshared__12e38ea922f7.a",
       "staticlib_symbol_count": 343,
-      "test_symbols_from_rust_staticlib": [
-        "DeviceAttributeDeserialize",
-        "DeviceAttributeSerialize",
-        "DeviceSerializedAttributeRelease"
-      ],
-      "rust_symbols_covered": true,
       "securec_build": [
         {
           "cmd": [
@@ -79493,8 +79344,6 @@
       },
       "staticlib": "/tmp/paper_ohos_c_gtest_osal__0bc4f21396ad_sbbwxvxg/build/crate/target/release/libosal__0bc4f21396ad.a",
       "staticlib_symbol_count": 340,
-      "test_symbols_from_rust_staticlib": [],
-      "rust_symbols_covered": false,
       "securec_build": [
         {
           "cmd": [
@@ -87201,17 +87050,6 @@
       },
       "staticlib": "/tmp/paper_ohos_c_gtest_sapm__193cdeb43a97_se4uh30f/build/crate/target/release/libsapm__193cdeb43a97.a",
       "staticlib_symbol_count": 348,
-      "test_symbols_from_rust_staticlib": [
-        "AudioCodecSapmGetCtrlOps",
-        "AudioCodecSapmSetCtrlOps",
-        "AudioSampPowerUp",
-        "AudioSampSetPowerMonitor",
-        "AudioSapmAddRoutes",
-        "AudioSapmNewComponents",
-        "AudioSapmNewControls",
-        "AudioSapmSleep"
-      ],
-      "rust_symbols_covered": true,
       "securec_build": [
         {
           "cmd": [

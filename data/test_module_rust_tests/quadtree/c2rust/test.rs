@@ -46,10 +46,12 @@ fn test_quadtree_duplicate_insert() {
         let key1 = 0x1111usize as *mut core::ffi::c_void;
         let key2 = 0x2222usize as *mut core::ffi::c_void;
         assert_eq!(quadtree_insert(qt, 1.0, 2.0, key1), 1);
+        assert_eq!((*qt).length, 1);
         assert_eq!(quadtree_insert(qt, 1.0, 2.0, key2), 0);
         assert_eq!((*qt).length, 1);
         let p = quadtree_search(qt, 1.0, 2.0);
         assert!(!p.is_null());
+        assert_eq!(((*p).x, (*p).y), (1.0, 2.0));
         quadtree_free(qt);
     }
 }
@@ -70,6 +72,9 @@ fn test_quadtree_multiple_points() {
         let pb = quadtree_search(qt, 90.0, 10.0);
         let pc = quadtree_search(qt, 50.0, 90.0);
         assert!(!pa.is_null() && !pb.is_null() && !pc.is_null());
+        assert_eq!(((*pa).x, (*pa).y), (10.0, 10.0));
+        assert_eq!(((*pb).x, (*pb).y), (90.0, 10.0));
+        assert_eq!(((*pc).x, (*pc).y), (50.0, 90.0));
         quadtree_free(qt);
     }
 }

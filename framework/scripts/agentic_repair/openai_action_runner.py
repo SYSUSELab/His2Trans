@@ -1,9 +1,4 @@
-"""OpenAI-compatible JSON action runner for local Rust repair agents.
-
-This module is adapted from the project-local C++2Rust agentic codegen runner.
-It keeps the same small action interface while using this repository's `generate.generation`
-client so the runner follows the current framework LLM configuration.
-"""
+# 通过框架的 generate.generation 执行后置 Rust 修复 agent 的 JSON action。
 
 from __future__ import annotations
 
@@ -17,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from scripts.agentic_repair.evidence_paths import TEST_SEARCH_GLOBS, is_test_path
 from scripts.agentic_repair.rust_native_refactor_gate import write_rust_native_refactor_task
 
 
@@ -50,6 +46,7 @@ SYSTEM_PROMPT = """你是本地 Rust 迁移 JSON action runner。只能返回 JS
 - 每轮至少给出一个 action。
 - 修改文件优先用 replace_text；只有生成新文件或完整重写小文件时才用 write_file。
 - 写入范围只允许当前 Rust 项目、agent 输出目录及其上层运行目录。
+- 读取外部源码时，测试目录和测试源码受隔离保护。
 - 不要为了记录思考生成 trace/review/scratch markdown/json 文件；只有修复目标本身需要新增源码、shim 或构建文件时才写新文件。
 - run_verify 只会执行 agent context 中的 verify_commands.fast。
 - regenerate_rust_native_refactor_review 会在 Rust-native 重构任务中按当前 Rust 源码覆盖生成 review JSON。
@@ -348,12 +345,14 @@ class OpenAIActionRunner:
     ) -> dict[str, Any]:
         """Execute one action and return an observation."""
         action_type = str(action.get("type") or action.get("action") or "").strip()
+        # 日志上层目录的写权限不影响外部测试的读取隔离。
+        read_write_roots = (cwd, log_dir)
         if action_type == "read_file":
-            return self._read_file(action, cwd=cwd)
+            return self._read_file(action, cwd=cwd, write_roots=read_write_roots)
         if action_type == "list_dir":
-            return self._list_dir(action, cwd=cwd)
+            return self._list_dir(action, cwd=cwd, write_roots=read_write_roots)
         if action_type == "rg":
-            return self._rg(action, cwd=cwd)
+            return self._rg(action, cwd=cwd, write_roots=read_write_roots)
         if action_type == "replace_text":
             return self._replace_text(action, cwd=cwd, write_roots=write_roots)
         if action_type == "write_file":
@@ -373,9 +372,12 @@ class OpenAIActionRunner:
             }
         return {"type": action_type or "unknown", "ok": False, "error": f"未知 action type：{action_type or '<empty>'}"}
 
-    def _read_file(self, action: dict[str, Any], *, cwd: Path) -> dict[str, Any]:
-        """Read a text file fragment."""
-        path = _resolve_path(action.get("path"), cwd=cwd)
+    def _read_file(self, action: dict[str, Any], *, cwd: Path, write_roots: tuple[Path, ...] = ()) -> dict[str, Any]:
+        """读取文本文件的指定行。"""
+        try:
+            path = _resolve_read_path(action.get("path"), cwd=cwd, write_roots=write_roots or (cwd,))
+        except (OSError, RuntimeError, ValueError) as exc:
+            return {"type": "read_file", "ok": False, "error": str(exc)}
         if not path.is_file():
             return {"type": "read_file", "ok": False, "path": str(path), "error": "file not found"}
         try:
@@ -396,24 +398,37 @@ class OpenAIActionRunner:
             "content": _trim_text(text, self._observation_char_limit),
         }
 
-    def _list_dir(self, action: dict[str, Any], *, cwd: Path) -> dict[str, Any]:
-        """List directory entries."""
-        path = _resolve_path(action.get("path") or ".", cwd=cwd)
-        if not path.is_dir():
-            return {"type": "list_dir", "ok": False, "path": str(path), "error": "directory not found"}
+    def _list_dir(self, action: dict[str, Any], *, cwd: Path, write_roots: tuple[Path, ...] = ()) -> dict[str, Any]:
+        """列出允许读取的目录项。"""
+        roots = write_roots or (cwd,)
         try:
-            entries = [item.name + ("/" if item.is_dir() else "") for item in sorted(path.iterdir(), key=lambda value: value.name)[:200]]
-        except OSError as exc:
-            return {"type": "list_dir", "ok": False, "path": str(path), "error": str(exc)}
+            path = _resolve_read_path(action.get("path"), cwd=cwd, write_roots=roots)
+            if not path.is_dir():
+                return {"type": "list_dir", "ok": False, "path": str(path), "error": "directory not found"}
+            entries = []
+            for item in sorted(path.iterdir(), key=lambda value: value.name):
+                if _is_blocked_test_path(item, item.resolve(), roots):
+                    continue
+                entries.append(item.name + ("/" if item.is_dir() else ""))
+                if len(entries) == 200:
+                    break
+        except (OSError, RuntimeError, ValueError) as exc:
+            return {"type": "list_dir", "ok": False, "error": str(exc)}
         return {"type": "list_dir", "ok": True, "path": str(path), "entries": entries}
 
-    def _rg(self, action: dict[str, Any], *, cwd: Path) -> dict[str, Any]:
-        """Run a bounded ripgrep query."""
+    def _rg(self, action: dict[str, Any], *, cwd: Path, write_roots: tuple[Path, ...] = ()) -> dict[str, Any]:
+        """运行排除测试路径的 ripgrep 查询。"""
         pattern = str(action.get("pattern", "")).strip()
         if not pattern:
             return {"type": "rg", "ok": False, "error": "pattern 不能为空"}
-        path = _resolve_path(action.get("path") or ".", cwd=cwd)
-        command = ["rg", "-n", "--hidden", "--glob", "!target", "--", pattern, str(path)]
+        try:
+            path = _resolve_read_path(action.get("path"), cwd=cwd, write_roots=write_roots or (cwd,))
+        except (OSError, RuntimeError, ValueError) as exc:
+            return {"type": "rg", "ok": False, "error": str(exc)}
+        command = ["rg", "-n", "--hidden", "--no-config", "--glob-case-insensitive", "--glob", "!target"]
+        for glob in TEST_SEARCH_GLOBS:
+            command.extend(("--glob", glob))
+        command.extend(("--", pattern, str(path)))
         try:
             completed = subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False, timeout=RG_TIMEOUT_SEC)
         except Exception as exc:  # noqa: BLE001
@@ -582,18 +597,30 @@ def _normalize_actions(response: dict[str, Any]) -> list[dict[str, Any]]:
     return actions or [{"type": "invalid", "error": "response.actions 没有 object action"}]
 
 
-def _resolve_path(value: object, *, cwd: Path) -> Path:
-    """Resolve a read path."""
+def _absolute_path(value: object, *, cwd: Path) -> Path:
+    """将 action 路径转换为绝对路径并保留软链接名称。"""
     text = str(value or ".").strip()
     path = Path(text).expanduser()
-    if not path.is_absolute():
-        path = cwd / path
-    return path.resolve()
+    return path if path.is_absolute() else cwd / path
+
+
+def _is_blocked_test_path(path: Path, resolved: Path, write_roots: tuple[Path, ...]) -> bool:
+    """检查原始路径及软链接目标是否指向外部测试。"""
+    return (is_test_path(path) or is_test_path(resolved)) and not _is_under_any(resolved, write_roots)
+
+
+def _resolve_read_path(value: object, *, cwd: Path, write_roots: tuple[Path, ...]) -> Path:
+    """解析 action 读路径，并明确拒绝外部测试。"""
+    path = _absolute_path(value, cwd=cwd)
+    resolved = path.resolve()
+    if _is_blocked_test_path(path, resolved, write_roots):
+        raise ValueError(f"test path blocked / 禁止读取外部测试路径：{resolved}")
+    return resolved
 
 
 def _resolve_write_path(value: object, *, cwd: Path, write_roots: tuple[Path, ...]) -> Path:
     """Resolve and validate a write path."""
-    path = _resolve_path(value, cwd=cwd)
+    path = _absolute_path(value, cwd=cwd).resolve()
     if not _is_under_any(path, write_roots):
         allowed = ", ".join(str(root) for root in write_roots)
         raise ValueError(f"写路径不在允许范围内：{path}；allowed={allowed}")

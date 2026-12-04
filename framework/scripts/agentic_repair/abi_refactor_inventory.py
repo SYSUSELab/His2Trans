@@ -16,6 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from scripts.agentic_repair.evidence_paths import is_test_or_example_path
 from scripts.agentic_repair.unsafe_scope_gate import IGNORED_DIRS, IGNORED_GENERATED_DIRS, _mask_comments_and_strings
 
 ABI_REFACTOR_INVENTORY = "abi_refactor_inventory"
@@ -360,7 +361,7 @@ def _scan_rust_references(functions: list[RustFunction], rust_texts: dict[str, s
     return evidence
 
 
-def _scan_c_facts(source_roots: list[Path]) -> dict[str, dict[str, Any]]:
+def _scan_c_facts(source_roots: list[Path], *, blind_source_evidence: bool) -> dict[str, dict[str, Any]]:
     """扫描 C/C++ 头文件声明、static 定义、测试调用和动态符号证据。"""
     facts: dict[str, dict[str, Any]] = {}
 
@@ -379,12 +380,14 @@ def _scan_c_facts(source_roots: list[Path]) -> dict[str, dict[str, Any]]:
 
     for root in source_roots:
         for path in _iter_c_files(root):
+            is_test = _is_test_c_file(path, root)
+            if blind_source_evidence and (is_test or is_test_or_example_path(path) or is_test_or_example_path(path.resolve())):
+                continue
             text = path.read_text(encoding="utf-8", errors="replace")
             masked = _strip_c_comments_and_strings(text)
             starts = _line_starts(text)
             rel = str(path)
             is_header = path.suffix.lower() in C_HEADER_SUFFIXES
-            is_test = _is_test_c_file(path, root)
             lines = text.splitlines()
             for match in C_FN_NAME_RE.finditer(masked):
                 name = match.group(1)
@@ -463,14 +466,20 @@ def _classify_function(fn: RustFunction, c_fact: dict[str, Any], rust_fact: dict
     return "not_extern_c", "high", ["ordinary Rust function"], "No public ABI boundary detected; Rust-native cleanup may still apply."
 
 
-def build_abi_refactor_inventory(crate_dir: Path, source_roots: list[Path] | None = None, *, suite: str = "ohos") -> dict[str, Any]:
+def build_abi_refactor_inventory(
+    crate_dir: Path,
+    source_roots: list[Path] | None = None,
+    *,
+    suite: str = "ohos",
+    blind_source_evidence: bool = False,
+) -> dict[str, Any]:
     """构建 ABI/refactor 清单。"""
     suite = _normalize_suite(suite)
     crate_dir = crate_dir.expanduser().resolve()
     roots = [path.expanduser().resolve() for path in (source_roots or []) if path and path.expanduser().is_dir()]
     functions, rust_texts = _parse_rust_functions(crate_dir)
     rust_facts = _scan_rust_references(functions, rust_texts)
-    c_facts = _scan_c_facts(roots)
+    c_facts = _scan_c_facts(roots, blind_source_evidence=blind_source_evidence)
     entries: list[dict[str, Any]] = []
     support_entries: list[dict[str, Any]] = []
     by_decision: dict[str, int] = {}
@@ -630,9 +639,22 @@ def _md(value: Any) -> str:
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
-def run_abi_refactor_inventory(crate_dir: Path, output_json: Path, output_md: Path, source_roots: list[Path] | None = None, *, suite: str = "ohos") -> dict[str, Any]:
+def run_abi_refactor_inventory(
+    crate_dir: Path,
+    output_json: Path,
+    output_md: Path,
+    source_roots: list[Path] | None = None,
+    *,
+    suite: str = "ohos",
+    blind_source_evidence: bool = False,
+) -> dict[str, Any]:
     """运行 inventory 并写出 JSON/Markdown。"""
-    payload = build_abi_refactor_inventory(crate_dir, source_roots=source_roots, suite=suite)
+    payload = build_abi_refactor_inventory(
+        crate_dir,
+        source_roots=source_roots,
+        suite=suite,
+        blind_source_evidence=blind_source_evidence,
+    )
     _write_json(output_json, payload)
     output_md.parent.mkdir(parents=True, exist_ok=True)
     output_md.write_text(render_markdown(payload), encoding="utf-8")

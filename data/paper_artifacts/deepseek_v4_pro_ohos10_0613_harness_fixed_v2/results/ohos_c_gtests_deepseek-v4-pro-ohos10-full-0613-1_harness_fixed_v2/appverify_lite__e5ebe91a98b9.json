@@ -266,13 +266,6 @@
   },
   "staticlib": "/tmp/paper_ohos_c_gtest_appverify_lite__e5ebe91a98b9_6ppw01j9/build/crate/target/release/libappverify_lite__e5ebe91a98b9.a",
   "staticlib_symbol_count": 354,
-  "test_symbols_from_rust_staticlib": [
-    "APPVERI_AppVerify",
-    "APPVERI_FreeVerifyRst",
-    "APPVERI_SetActsMode",
-    "APPVERI_SetDebugMode"
-  ],
-  "rust_symbols_covered": true,
   "securec_build": [
     {
       "cmd": [

@@ -1,7 +1,0 @@
-cmd: /data/home/wangshb/.cargo/bin/c2rust transpile /data/home/wangshb/c2-rust_framework/translation_outputs/deepseek-coder-ohos5_reuseS1_topk10-again/intermediate/shared__541f4e547bdb/workspace/incremental_work/shared__541f4e547bdb/translate_by_qwen3_coder/.c2r_c2rust_fallback/src_hdf_io_service/hdf_io_service_56c4cdfa.c -- -Wno-error -Wno-macro-redefined -Wno-builtin-macro-redefined -Wno-ignored-attributes
-returncode: 0
----- stdout ----
-Transpiling hdf_io_service_56c4cdfa.c
-
----- stderr ----
-

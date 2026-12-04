@@ -33,13 +33,11 @@ def _markdown_table(results: List[Dict[str, Any]], summary: Dict[str, Any]) -> s
     """生成便于论文记录查看的 Markdown 汇总。"""
     summary_rate = summary.get("pass_rate")
     summary_rate_text = "None" if summary_rate is None else f"{summary_rate:.2%}"
-    semantic_rate = summary.get("semantic_pass_rate")
-    semantic_rate_text = "None" if semantic_rate is None else f"{semantic_rate:.2%}"
     lines = [
         "# OHOS C gtest Results",
         "",
-        "| project | stage | compiled | executed | total | passed | failed | pass_rate | rust_symbols | semantic_covered | error |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+        "| project | stage | compiled | executed | total | passed | failed | pass_rate | error |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for item in results:
         total = item.get("tests_total")
@@ -47,11 +45,9 @@ def _markdown_table(results: List[Dict[str, Any]], summary: Dict[str, Any]) -> s
         failed = item.get("tests_failed")
         rate = item.get("pass_rate")
         rate_text = "" if rate is None else f"{rate:.2%}"
-        symbols = len(item.get("test_symbols_from_rust_staticlib") or [])
-        semantic_covered = "yes" if symbols else "no"
         error = (item.get("error") or "").replace("|", "\\|")
         lines.append(
-            "| {project} | {stage} | {compiled} | {executed} | {total} | {passed} | {failed} | {rate} | {symbols} | {semantic_covered} | {error} |".format(
+            "| {project} | {stage} | {compiled} | {executed} | {total} | {passed} | {failed} | {rate} | {error} |".format(
                 project=item.get("project", ""),
                 stage=item.get("stage", ""),
                 compiled="yes" if item.get("compiled") else "no",
@@ -60,8 +56,6 @@ def _markdown_table(results: List[Dict[str, Any]], summary: Dict[str, Any]) -> s
                 passed="" if passed is None else passed,
                 failed="" if failed is None else failed,
                 rate=rate_text,
-                symbols=symbols,
-                semantic_covered=semantic_covered,
                 error=error,
             )
         )
@@ -74,16 +68,10 @@ def _markdown_table(results: List[Dict[str, Any]], summary: Dict[str, Any]) -> s
             f"- projects_compiled: {summary.get('projects_compiled')}",
             f"- projects_executed: {summary.get('projects_executed')}",
             f"- projects_with_gtest_counts: {summary.get('projects_with_gtest_counts')}",
-            f"- projects_with_rust_symbol_coverage: {summary.get('projects_with_rust_symbol_coverage')}",
-            f"- semantic_projects_executed: {summary.get('semantic_projects_executed')}",
             f"- tests_total: {summary.get('tests_total')}",
             f"- tests_passed: {summary.get('tests_passed')}",
             f"- tests_failed: {summary.get('tests_failed')}",
             f"- pass_rate: {summary_rate_text}",
-            f"- semantic_tests_total: {summary.get('semantic_tests_total')}",
-            f"- semantic_tests_passed: {summary.get('semantic_tests_passed')}",
-            f"- semantic_tests_failed: {summary.get('semantic_tests_failed')}",
-            f"- semantic_pass_rate: {semantic_rate_text}",
             "",
         ]
     )

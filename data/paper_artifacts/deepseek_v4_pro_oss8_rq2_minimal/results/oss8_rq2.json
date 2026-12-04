@@ -1,0 +1,371 @@
+{
+  "tests_dir": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/tests/source_rq2_tests",
+  "projects": {
+    "urlparser": {
+      "project": "urlparser",
+      "crate_dir": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/projects/urlparser",
+      "test_file": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/tests/source_rq2_tests/urlparser/c2r/test.rs",
+      "executed": true,
+      "test_file_found": true,
+      "compilation_succeeded": true,
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "total_tests": 3,
+      "expected_total_tests": 3,
+      "pass_rate": 1.0,
+      "function_test_results": {
+        "test_c2r::test_url_getters_match_reference": "ok",
+        "test_c2r::test_url_is_protocol": "ok",
+        "test_c2r::test_url_parse_fields_non_null": "ok"
+      },
+      "discovered_test_names": [
+        "test_c2r::test_url_getters_match_reference",
+        "test_c2r::test_url_is_protocol",
+        "test_c2r::test_url_parse_fields_non_null"
+      ],
+      "test_count_diagnostic": null,
+      "adapter_actions": [
+        "replace_c_pointer_urlparser_harness_with_rust_native_api",
+        "correct_urlparser_file_scheme_oracle",
+        "compile_native_accessor_shims_for_tests"
+      ],
+      "error": null,
+      "returncode": 0,
+      "output_tail": "test_c2r::test_url_getters_match_reference: test\ntest_c2r::test_url_is_protocol: test\ntest_c2r::test_url_parse_fields_non_null: test\n\n3 tests, 0 benchmarks\n   Compiling shlex v1.3.0\n   Compiling find-msvc-tools v0.1.9\n   Compiling libc v0.2.186\n   Compiling cc v1.2.61\n   Compiling urlparser v0.1.0 (/tmp/oss8_archive_reproduce/tmp/rq2_work/urlparser)\nwarning: urlparser@0.1.0: In file included from native/c2r_accessors.c:8:\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h: In function 'strff':\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h:170:7: warning: variable 'y' set but not used [-Wunused-but-set-variable]\nwarning: urlparser@0.1.0:   170 |   int y = 0;\nwarning: urlparser@0.1.0:       |       ^\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h: In function 'strrwd':\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h:180:7: warning: variable 'y' set but not used [-Wunused-but-set-variable]\nwarning: urlparser@0.1.0:   180 |   int y = 0;\nwarning: urlparser@0.1.0:       |       ^\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.79s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_urlparser_tcb7ebuj/debug/deps/urlparser-4704fab4d337349f)\n\n\nrunning 1 test\ntest test_c2r::test_url_getters_match_reference ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s\n\nwarning: urlparser@0.1.0: In file included from native/c2r_accessors.c:8:\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h: In function 'strff':\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h:170:7: warning: variable 'y' set but not used [-Wunused-but-set-variable]\nwarning: urlparser@0.1.0:   170 |   int y = 0;\nwarning: urlparser@0.1.0:       |       ^\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h: In function 'strrwd':\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h:180:7: warning: variable 'y' set but not used [-Wunused-but-set-variable]\nwarning: urlparser@0.1.0:   180 |   int y = 0;\nwarning: urlparser@0.1.0:       |       ^\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_urlparser_tcb7ebuj/debug/deps/urlparser-4704fab4d337349f)\n\n\nrunning 1 test\ntest test_c2r::test_url_is_protocol ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s\n\nwarning: urlparser@0.1.0: In file included from native/c2r_accessors.c:8:\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h: In function 'strff':\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h:170:7: warning: variable 'y' set but not used [-Wunused-but-set-variable]\nwarning: urlparser@0.1.0:   170 |   int y = 0;\nwarning: urlparser@0.1.0:       |       ^\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h: In function 'strrwd':\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h:180:7: warning: variable 'y' set but not used [-Wunused-but-set-variable]\nwarning: urlparser@0.1.0:   180 |   int y = 0;\nwarning: urlparser@0.1.0:       |       ^\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_urlparser_tcb7ebuj/debug/deps/urlparser-4704fab4d337349f)\n\n\nrunning 1 test\ntest test_c2r::test_url_parse_fields_non_null ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s\n\nwarning: urlparser@0.1.0: In file included from native/c2r_accessors.c:8:\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h: In function 'strff':\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h:170:7: warning: variable 'y' set but not used [-Wunused-but-set-variable]\nwarning: urlparser@0.1.0:   170 |   int y = 0;\nwarning: urlparser@0.1.0:       |       ^\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h: In function 'strrwd':\nwarning: urlparser@0.1.0: data/rq2/deepseek/c_source/c_source/urlparser/src/url.h:180:7: warning: variable 'y' set but not used [-Wunused-but-set-variable]\nwarning: urlparser@0.1.0:   180 |   int y = 0;\nwarning: urlparser@0.1.0:       |       ^\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_urlparser_tcb7ebuj/debug/deps/urlparser-4704fab4d337349f)\n",
+      "failure_analysis": {
+        "assessment": "pass",
+        "categories": [],
+        "detail": ""
+      },
+      "source_run_dir": "archived_deepseek_v4_pro_oss8_rq2"
+    },
+    "avl": {
+      "project": "avl",
+      "crate_dir": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/projects/avl",
+      "test_file": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/tests/source_rq2_tests/avl/c2r/test.rs",
+      "executed": true,
+      "test_file_found": true,
+      "compilation_succeeded": true,
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "total_tests": 2,
+      "expected_total_tests": 2,
+      "pass_rate": 1.0,
+      "function_test_results": {
+        "test_c2r::test_avl_delete_updates_links": "ok",
+        "test_c2r::test_avl_insert_find_next_prev": "ok"
+      },
+      "discovered_test_names": [
+        "test_c2r::test_avl_delete_updates_links",
+        "test_c2r::test_avl_insert_find_next_prev"
+      ],
+      "test_count_diagnostic": null,
+      "adapter_actions": [
+        "replace_c_pointer_avl_harness_with_rust_native_api"
+      ],
+      "error": null,
+      "returncode": 0,
+      "output_tail": "y `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAvlSearchReplaceNodeInLTree`\n   --> src/src_avl.rs:744:1\n    |\n744 | / pub fn VosAvlSearchReplaceNodeInLTree(\n745 | |     pstTree: &mut impl AvlTreeBase,\n746 | |     pstNode: *mut AVLBASE_NODE_S,\n747 | | ) -> *mut AVLBASE_NODE_S {\n    | |________________________^ function `VosAvlSearchReplaceNodeInLTree` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAvlSearchReplaceNode`\n   --> src/src_avl.rs:776:1\n    |\n776 | / pub fn VosAvlSearchReplaceNode(\n777 | |     pstTree: &mut impl AvlTreeBase,\n778 | |     pstNode: *mut AVLBASE_NODE_S,\n779 | | ) -> *mut AVLBASE_NODE_S {\n    | |________________________^ function `VosAvlSearchReplaceNode` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAvlDeleteCheck`\n   --> src/src_avl.rs:791:1\n    |\n791 | / pub fn VosAvlDeleteCheck(\n792 | |     pstTree: &mut impl AvlTreeBase,\n793 | |     pstNode: *mut AVLBASE_NODE_S,\n794 | | ) -> *mut AVLBASE_NODE_S {\n    | |________________________^ function `VosAvlDeleteCheck` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAvlDelete`\n   --> src/src_avl.rs:823:1\n    |\n823 | / pub fn VosAvlDelete(\n824 | |     pstBaseNode: *mut AVLBASE_NODE_S,\n825 | |     pstBaseTree: &mut impl AvlTreeBase,\n826 | | ) {\n    | |_^ function `VosAvlDelete` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: `avl` (bin \"avl\" test) generated 9 warnings\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_avl_2rz8q57b/debug/deps/avl-2fafaf55cd863027)\n\n\nrunning 1 test\ntest test_c2r::test_avl_insert_find_next_prev ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAvlUpdateSwapNode`\n   --> src/src_avl.rs:499:1\n    |\n499 | / pub fn VosAvlUpdateSwapNode(\n500 | |     pstTree: &mut impl AvlTreeBase,\n501 | |     pstSwapNode: *mut AVLBASE_NODE_S,\n502 | |     pstBaseNode: *const AVLBASE_NODE_S,\n503 | | ) {\n    | |_^ function `VosAvlUpdateSwapNode` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    = note: `#[warn(private_bounds)]` on by default\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAvlSwapRightMost`\n   --> src/src_avl.rs:567:1\n    |\n567 | / pub fn VosAvlSwapRightMost(\n568 | |     pstTree: &mut impl AvlTreeBase,\n569 | |     pstSubTree: *mut AVLBASE_NODE_S,\n570 | |     pstNode: *mut AVLBASE_NODE_S,\n571 | | ) {\n    | |_^ function `VosAvlSwapRightMost` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAvlSwapLeftMost`\n   --> src/src_avl.rs:599:1\n    |\n599 | / pub fn VosAvlSwapLeftMost(\n600 | |     pstTree: &mut impl AvlTreeBase,\n601 | |     pstSubTree: *mut AVLBASE_NODE_S,\n602 | |     pstNode: *mut AVLBASE_NODE_S,\n603 | | ) {\n    | |_^ function `VosAvlSwapLeftMost` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAvlBalanceTree`\n   --> src/src_avl.rs:661:1\n    |\n661 | / pub fn VosAvlBalanceTree(\n662 | |     pstTree: &mut impl AvlTreeBase,\n663 | |     pstNode: *mut AVLBASE_NODE_S,\n664 | | ) {\n    | |_^ function `VosAvlBalanceTree` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAVLSearchReplaceNodeInRTree`\n   --> src/src_avl.rs:712:1\n    |\n712 | / pub fn VosAVLSearchReplaceNodeInRTree(\n713 | |     pstTree: &mut impl AvlTreeBase,\n714 | |     pstNode: *mut AVLBASE_NODE_S,\n715 | | ) -> *mut AVLBASE_NODE_S {\n    | |________________________^ function `VosAVLSearchReplaceNodeInRTree` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAvlSearchReplaceNodeInLTree`\n   --> src/src_avl.rs:744:1\n    |\n744 | / pub fn VosAvlSearchReplaceNodeInLTree(\n745 | |     pstTree: &mut impl AvlTreeBase,\n746 | |     pstNode: *mut AVLBASE_NODE_S,\n747 | | ) -> *mut AVLBASE_NODE_S {\n    | |________________________^ function `VosAvlSearchReplaceNodeInLTree` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAvlSearchReplaceNode`\n   --> src/src_avl.rs:776:1\n    |\n776 | / pub fn VosAvlSearchReplaceNode(\n777 | |     pstTree: &mut impl AvlTreeBase,\n778 | |     pstNode: *mut AVLBASE_NODE_S,\n779 | | ) -> *mut AVLBASE_NODE_S {\n    | |________________________^ function `VosAvlSearchReplaceNode` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAvlDeleteCheck`\n   --> src/src_avl.rs:791:1\n    |\n791 | / pub fn VosAvlDeleteCheck(\n792 | |     pstTree: &mut impl AvlTreeBase,\n793 | |     pstNode: *mut AVLBASE_NODE_S,\n794 | | ) -> *mut AVLBASE_NODE_S {\n    | |________________________^ function `VosAvlDeleteCheck` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: trait `AvlTreeBase` is more private than the item `VosAvlDelete`\n   --> src/src_avl.rs:823:1\n    |\n823 | / pub fn VosAvlDelete(\n824 | |     pstBaseNode: *mut AVLBASE_NODE_S,\n825 | |     pstBaseTree: &mut impl AvlTreeBase,\n826 | | ) {\n    | |_^ function `VosAvlDelete` is reachable at visibility `pub`\n    |\nnote: but trait `AvlTreeBase` is only usable at visibility `pub(crate)`\n   --> src/src_avl.rs:84:1\n    |\n 84 | pub(crate) trait AvlTreeBase {\n    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nwarning: `avl` (bin \"avl\" test) generated 9 warnings\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_avl_2rz8q57b/debug/deps/avl-2fafaf55cd863027)\n",
+      "failure_analysis": {
+        "assessment": "pass",
+        "categories": [],
+        "detail": ""
+      },
+      "source_run_dir": "archived_deepseek_v4_pro_oss8_rq2"
+    },
+    "ht": {
+      "project": "ht",
+      "crate_dir": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/projects/ht",
+      "test_file": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/tests/source_rq2_tests/ht/c2r/test.rs",
+      "executed": true,
+      "test_file_found": true,
+      "compilation_succeeded": true,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "total_tests": 1,
+      "expected_total_tests": 1,
+      "pass_rate": 1.0,
+      "function_test_results": {
+        "test_c2r::test_main_smoke": "ok"
+      },
+      "discovered_test_names": [
+        "test_c2r::test_main_smoke"
+      ],
+      "test_count_diagnostic": null,
+      "adapter_actions": [
+        "replace_c_pointer_ht_harness_with_rust_native_api"
+      ],
+      "error": null,
+      "returncode": 0,
+      "output_tail": "test_c2r::test_main_smoke: test\n\n1 test, 0 benchmarks\n   Compiling shlex v1.3.0\n   Compiling find-msvc-tools v0.1.9\n   Compiling libc v0.2.186\n   Compiling cc v1.2.61\n   Compiling ht v0.1.0 (/tmp/oss8_archive_reproduce/tmp/rq2_work/ht)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.15s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_ht_dfov39un/debug/deps/ht-b8c25edb5ea7c5de)\n\n\nrunning 1 test\ntest test_c2r::test_main_smoke ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_ht_dfov39un/debug/deps/ht-b8c25edb5ea7c5de)\n",
+      "failure_analysis": {
+        "assessment": "pass",
+        "categories": [],
+        "detail": ""
+      },
+      "source_run_dir": "archived_deepseek_v4_pro_oss8_rq2"
+    },
+    "qsort": {
+      "project": "qsort",
+      "crate_dir": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/projects/qsort",
+      "test_file": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/tests/source_rq2_tests/qsort/c2r/test.rs",
+      "executed": true,
+      "test_file_found": true,
+      "compilation_succeeded": true,
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "total_tests": 6,
+      "expected_total_tests": 6,
+      "pass_rate": 1.0,
+      "function_test_results": {
+        "test_c2r::test_already_sorted": "ok",
+        "test_c2r::test_duplicates": "ok",
+        "test_c2r::test_negatives": "ok",
+        "test_c2r::test_reverse": "ok",
+        "test_c2r::test_single_element": "ok",
+        "test_c2r::test_small": "ok"
+      },
+      "discovered_test_names": [
+        "test_c2r::test_already_sorted",
+        "test_c2r::test_duplicates",
+        "test_c2r::test_negatives",
+        "test_c2r::test_reverse",
+        "test_c2r::test_single_element",
+        "test_c2r::test_small"
+      ],
+      "test_count_diagnostic": null,
+      "adapter_actions": [
+        "qsort_safe_slice_bridge"
+      ],
+      "error": null,
+      "returncode": 0,
+      "output_tail": "ock\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:72:5\n   |\n72 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:81:5\n   |\n81 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: `qsort` (bin \"qsort\" test) generated 6 warnings\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.18s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_qsort_w_kd8dc1/debug/deps/qsort-08866598823cc1e2)\n\n\nrunning 1 test\ntest test_c2r::test_already_sorted ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:23:5\n   |\n23 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n   |\n   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:34:5\n   |\n34 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:47:5\n   |\n47 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:60:5\n   |\n60 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:72:5\n   |\n72 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:81:5\n   |\n81 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: `qsort` (bin \"qsort\" test) generated 6 warnings\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_qsort_w_kd8dc1/debug/deps/qsort-08866598823cc1e2)\n\n\nrunning 1 test\ntest test_c2r::test_duplicates ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:23:5\n   |\n23 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n   |\n   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:34:5\n   |\n34 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:47:5\n   |\n47 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:60:5\n   |\n60 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:72:5\n   |\n72 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:81:5\n   |\n81 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: `qsort` (bin \"qsort\" test) generated 6 warnings\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_qsort_w_kd8dc1/debug/deps/qsort-08866598823cc1e2)\n\n\nrunning 1 test\ntest test_c2r::test_negatives ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:23:5\n   |\n23 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n   |\n   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:34:5\n   |\n34 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:47:5\n   |\n47 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:60:5\n   |\n60 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:72:5\n   |\n72 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:81:5\n   |\n81 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: `qsort` (bin \"qsort\" test) generated 6 warnings\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_qsort_w_kd8dc1/debug/deps/qsort-08866598823cc1e2)\n\n\nrunning 1 test\ntest test_c2r::test_reverse ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:23:5\n   |\n23 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n   |\n   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:34:5\n   |\n34 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:47:5\n   |\n47 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:60:5\n   |\n60 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:72:5\n   |\n72 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:81:5\n   |\n81 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: `qsort` (bin \"qsort\" test) generated 6 warnings\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_qsort_w_kd8dc1/debug/deps/qsort-08866598823cc1e2)\n\n\nrunning 1 test\ntest test_c2r::test_single_element ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:23:5\n   |\n23 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n   |\n   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:34:5\n   |\n34 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:47:5\n   |\n47 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:60:5\n   |\n60 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:72:5\n   |\n72 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:81:5\n   |\n81 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: `qsort` (bin \"qsort\" test) generated 6 warnings\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_qsort_w_kd8dc1/debug/deps/qsort-08866598823cc1e2)\n\n\nrunning 1 test\ntest test_c2r::test_small ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:23:5\n   |\n23 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n   |\n   = note: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:34:5\n   |\n34 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:47:5\n   |\n47 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:60:5\n   |\n60 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:72:5\n   |\n72 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: unnecessary `unsafe` block\n  --> src/test_c2r.rs:81:5\n   |\n81 |     unsafe {\n   |     ^^^^^^ unnecessary `unsafe` block\n\nwarning: `qsort` (bin \"qsort\" test) generated 6 warnings\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_qsort_w_kd8dc1/debug/deps/qsort-08866598823cc1e2)\n",
+      "failure_analysis": {
+        "assessment": "pass",
+        "categories": [],
+        "detail": ""
+      },
+      "source_run_dir": "archived_deepseek_v4_pro_oss8_rq2"
+    },
+    "buffer": {
+      "project": "buffer",
+      "crate_dir": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/projects/buffer",
+      "test_file": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/tests/source_rq2_tests/buffer/c2r/test.rs",
+      "executed": true,
+      "test_file_found": true,
+      "compilation_succeeded": true,
+      "tests_passed": 14,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "total_tests": 14,
+      "expected_total_tests": 14,
+      "pass_rate": 1.0,
+      "function_test_results": {
+        "test_c2r::test_buffer_append": "ok",
+        "test_c2r::test_buffer_append_multiple": "ok",
+        "test_c2r::test_buffer_equals": "ok",
+        "test_c2r::test_buffer_indexof": "ok",
+        "test_c2r::test_buffer_indexof_not_found": "ok",
+        "test_c2r::test_buffer_new": "ok",
+        "test_c2r::test_buffer_new_with_size": "ok",
+        "test_c2r::test_buffer_new_with_string": "ok",
+        "test_c2r::test_buffer_prepend": "ok",
+        "test_c2r::test_buffer_resize": "ok",
+        "test_c2r::test_buffer_slice": "ok",
+        "test_c2r::test_buffer_trim": "ok",
+        "test_c2r::test_buffer_trim_left": "ok",
+        "test_c2r::test_buffer_trim_right": "ok"
+      },
+      "discovered_test_names": [
+        "test_c2r::test_buffer_append",
+        "test_c2r::test_buffer_append_multiple",
+        "test_c2r::test_buffer_equals",
+        "test_c2r::test_buffer_indexof",
+        "test_c2r::test_buffer_indexof_not_found",
+        "test_c2r::test_buffer_new",
+        "test_c2r::test_buffer_new_with_size",
+        "test_c2r::test_buffer_new_with_string",
+        "test_c2r::test_buffer_prepend",
+        "test_c2r::test_buffer_resize",
+        "test_c2r::test_buffer_slice",
+        "test_c2r::test_buffer_trim",
+        "test_c2r::test_buffer_trim_left",
+        "test_c2r::test_buffer_trim_right"
+      ],
+      "test_count_diagnostic": null,
+      "adapter_actions": [
+        "replace_c_pointer_buffer_harness_with_rust_native_api"
+      ],
+      "error": null,
+      "returncode": 0,
+      "output_tail": "test_c2r::test_buffer_append: test\ntest_c2r::test_buffer_append_multiple: test\ntest_c2r::test_buffer_equals: test\ntest_c2r::test_buffer_indexof: test\ntest_c2r::test_buffer_indexof_not_found: test\ntest_c2r::test_buffer_new: test\ntest_c2r::test_buffer_new_with_size: test\ntest_c2r::test_buffer_new_with_string: test\ntest_c2r::test_buffer_prepend: test\ntest_c2r::test_buffer_resize: test\ntest_c2r::test_buffer_slice: test\ntest_c2r::test_buffer_trim: test\ntest_c2r::test_buffer_trim_left: test\ntest_c2r::test_buffer_trim_right: test\n\n14 tests, 0 benchmarks\n   Compiling find-msvc-tools v0.1.9\n   Compiling shlex v1.3.0\n   Compiling libc v0.2.186\n   Compiling cc v1.2.61\n   Compiling buffer v0.1.0 (/tmp/oss8_archive_reproduce/tmp/rq2_work/buffer)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.48s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_append ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_append_multiple ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_equals ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_indexof ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_indexof_not_found ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_new ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_new_with_size ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_new_with_string ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_prepend ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_resize ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_slice ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_trim ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_trim_left ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n\n\nrunning 1 test\ntest test_c2r::test_buffer_trim_right ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_buffer_m_utjl4v/debug/deps/buffer-8a586d7aaef615bd)\n",
+      "failure_analysis": {
+        "assessment": "pass",
+        "categories": [],
+        "detail": ""
+      },
+      "source_run_dir": "archived_deepseek_v4_pro_oss8_rq2"
+    },
+    "rgba": {
+      "project": "rgba",
+      "crate_dir": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/projects/rgba",
+      "test_file": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/tests/source_rq2_tests/rgba/c2r/test.rs",
+      "executed": true,
+      "test_file_found": true,
+      "compilation_succeeded": true,
+      "tests_passed": 10,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "total_tests": 10,
+      "expected_total_tests": 10,
+      "pass_rate": 1.0,
+      "function_test_results": {
+        "test_c2r::test_rgba_consistency": "ok",
+        "test_c2r::test_rgba_different_colors": "ok",
+        "test_c2r::test_rgba_from_string_hex3": "ok",
+        "test_c2r::test_rgba_from_string_hex6": "ok",
+        "test_c2r::test_rgba_from_string_named_color_red": "ok",
+        "test_c2r::test_rgba_from_string_rgb": "ok",
+        "test_c2r::test_rgba_from_string_rgba_alpha_zero": "ok",
+        "test_c2r::test_rgba_invalid_string_returns_none": "ok",
+        "test_c2r::test_rgba_to_string_hex_for_opaque": "ok",
+        "test_c2r::test_rgba_to_string_rgba_format_for_transparent": "ok"
+      },
+      "discovered_test_names": [
+        "test_c2r::test_rgba_consistency",
+        "test_c2r::test_rgba_different_colors",
+        "test_c2r::test_rgba_from_string_hex3",
+        "test_c2r::test_rgba_from_string_hex6",
+        "test_c2r::test_rgba_from_string_named_color_red",
+        "test_c2r::test_rgba_from_string_rgb",
+        "test_c2r::test_rgba_from_string_rgba_alpha_zero",
+        "test_c2r::test_rgba_invalid_string_returns_none",
+        "test_c2r::test_rgba_to_string_hex_for_opaque",
+        "test_c2r::test_rgba_to_string_rgba_format_for_transparent"
+      ],
+      "test_count_diagnostic": null,
+      "adapter_actions": [
+        "replace_c_pointer_rgba_harness_with_rust_native_api"
+      ],
+      "error": null,
+      "returncode": 0,
+      "output_tail": "test_c2r::test_rgba_consistency: test\ntest_c2r::test_rgba_different_colors: test\ntest_c2r::test_rgba_from_string_hex3: test\ntest_c2r::test_rgba_from_string_hex6: test\ntest_c2r::test_rgba_from_string_named_color_red: test\ntest_c2r::test_rgba_from_string_rgb: test\ntest_c2r::test_rgba_from_string_rgba_alpha_zero: test\ntest_c2r::test_rgba_invalid_string_returns_none: test\ntest_c2r::test_rgba_to_string_hex_for_opaque: test\ntest_c2r::test_rgba_to_string_rgba_format_for_transparent: test\n\n10 tests, 0 benchmarks\n   Compiling shlex v1.3.0\n   Compiling find-msvc-tools v0.1.9\n   Compiling libc v0.2.186\n   Compiling cc v1.2.61\n   Compiling rgba v0.1.0 (/tmp/oss8_archive_reproduce/tmp/rq2_work/rgba)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.59s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_rgba_tl6gf1gg/debug/deps/rgba-da4922bfdb6459de)\n\n\nrunning 1 test\ntest test_c2r::test_rgba_consistency ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_rgba_tl6gf1gg/debug/deps/rgba-da4922bfdb6459de)\n\n\nrunning 1 test\ntest test_c2r::test_rgba_different_colors ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_rgba_tl6gf1gg/debug/deps/rgba-da4922bfdb6459de)\n\n\nrunning 1 test\ntest test_c2r::test_rgba_from_string_hex3 ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_rgba_tl6gf1gg/debug/deps/rgba-da4922bfdb6459de)\n\n\nrunning 1 test\ntest test_c2r::test_rgba_from_string_hex6 ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_rgba_tl6gf1gg/debug/deps/rgba-da4922bfdb6459de)\n\n\nrunning 1 test\ntest test_c2r::test_rgba_from_string_named_color_red ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_rgba_tl6gf1gg/debug/deps/rgba-da4922bfdb6459de)\n\n\nrunning 1 test\ntest test_c2r::test_rgba_from_string_rgb ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_rgba_tl6gf1gg/debug/deps/rgba-da4922bfdb6459de)\n\n\nrunning 1 test\ntest test_c2r::test_rgba_from_string_rgba_alpha_zero ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_rgba_tl6gf1gg/debug/deps/rgba-da4922bfdb6459de)\n\n\nrunning 1 test\ntest test_c2r::test_rgba_invalid_string_returns_none ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_rgba_tl6gf1gg/debug/deps/rgba-da4922bfdb6459de)\n\n\nrunning 1 test\ntest test_c2r::test_rgba_to_string_hex_for_opaque ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_rgba_tl6gf1gg/debug/deps/rgba-da4922bfdb6459de)\n\n\nrunning 1 test\ntest test_c2r::test_rgba_to_string_rgba_format_for_transparent ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_rgba_tl6gf1gg/debug/deps/rgba-da4922bfdb6459de)\n",
+      "failure_analysis": {
+        "assessment": "pass",
+        "categories": [],
+        "detail": ""
+      },
+      "source_run_dir": "archived_deepseek_v4_pro_oss8_rq2"
+    },
+    "quadtree": {
+      "project": "quadtree",
+      "crate_dir": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/projects/quadtree",
+      "test_file": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/tests/source_rq2_tests/quadtree/c2r/test.rs",
+      "executed": true,
+      "test_file_found": true,
+      "compilation_succeeded": true,
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "total_tests": 4,
+      "expected_total_tests": 4,
+      "pass_rate": 1.0,
+      "function_test_results": {
+        "test_c2r::test_quadtree_duplicate_insert": "ok",
+        "test_c2r::test_quadtree_insert_and_search": "ok",
+        "test_c2r::test_quadtree_multiple_points": "ok",
+        "test_c2r::test_quadtree_new_and_free": "ok"
+      },
+      "discovered_test_names": [
+        "test_c2r::test_quadtree_duplicate_insert",
+        "test_c2r::test_quadtree_insert_and_search",
+        "test_c2r::test_quadtree_multiple_points",
+        "test_c2r::test_quadtree_new_and_free"
+      ],
+      "test_count_diagnostic": null,
+      "adapter_actions": [
+        "inject_quadtree_test_support_module",
+        "compile_native_accessor_shims_for_tests"
+      ],
+      "error": null,
+      "returncode": 0,
+      "output_tail": "test_c2r::test_quadtree_duplicate_insert: test\ntest_c2r::test_quadtree_insert_and_search: test\ntest_c2r::test_quadtree_multiple_points: test\ntest_c2r::test_quadtree_new_and_free: test\n\n4 tests, 0 benchmarks\n   Compiling find-msvc-tools v0.1.9\n   Compiling shlex v1.3.0\n   Compiling libc v0.2.186\n   Compiling cc v1.2.61\n   Compiling quadtree v0.1.0 (/tmp/oss8_archive_reproduce/tmp/rq2_work/quadtree)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.34s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_quadtree_jsywd3kt/debug/deps/quadtree-398e32b83192081a)\n\n\nrunning 1 test\ntest test_c2r::test_quadtree_duplicate_insert ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_quadtree_jsywd3kt/debug/deps/quadtree-398e32b83192081a)\n\n\nrunning 1 test\ntest test_c2r::test_quadtree_insert_and_search ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_quadtree_jsywd3kt/debug/deps/quadtree-398e32b83192081a)\n\n\nrunning 1 test\ntest test_c2r::test_quadtree_multiple_points ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_quadtree_jsywd3kt/debug/deps/quadtree-398e32b83192081a)\n\n\nrunning 1 test\ntest test_c2r::test_quadtree_new_and_free ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_quadtree_jsywd3kt/debug/deps/quadtree-398e32b83192081a)\n",
+      "failure_analysis": {
+        "assessment": "pass",
+        "categories": [],
+        "detail": ""
+      },
+      "source_run_dir": "archived_deepseek_v4_pro_oss8_rq2"
+    },
+    "genann": {
+      "project": "genann",
+      "crate_dir": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/projects/genann",
+      "test_file": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/tests/source_rq2_tests/genann/c2r/test.rs",
+      "executed": true,
+      "test_file_found": true,
+      "compilation_succeeded": true,
+      "tests_passed": 12,
+      "tests_failed": 0,
+      "tests_ignored": 0,
+      "total_tests": 12,
+      "expected_total_tests": 12,
+      "pass_rate": 1.0,
+      "function_test_results": {
+        "test_c2r::test_genann_act_linear": "ok",
+        "test_c2r::test_genann_act_sigmoid": "ok",
+        "test_c2r::test_genann_act_sigmoid_negative": "ok",
+        "test_c2r::test_genann_act_sigmoid_positive": "ok",
+        "test_c2r::test_genann_act_threshold": "ok",
+        "test_c2r::test_genann_copy": "ok",
+        "test_c2r::test_genann_init": "ok",
+        "test_c2r::test_genann_init_no_hidden": "ok",
+        "test_c2r::test_genann_multilayer": "ok",
+        "test_c2r::test_genann_randomize": "ok",
+        "test_c2r::test_genann_run": "ok",
+        "test_c2r::test_genann_sigmoid_cached": "ok"
+      },
+      "discovered_test_names": [
+        "test_c2r::test_genann_act_linear",
+        "test_c2r::test_genann_act_sigmoid",
+        "test_c2r::test_genann_act_sigmoid_negative",
+        "test_c2r::test_genann_act_sigmoid_positive",
+        "test_c2r::test_genann_act_threshold",
+        "test_c2r::test_genann_copy",
+        "test_c2r::test_genann_init",
+        "test_c2r::test_genann_init_no_hidden",
+        "test_c2r::test_genann_multilayer",
+        "test_c2r::test_genann_randomize",
+        "test_c2r::test_genann_run",
+        "test_c2r::test_genann_sigmoid_cached"
+      ],
+      "test_count_diagnostic": null,
+      "adapter_actions": [
+        "replace_c_pointer_genann_harness_with_rust_native_api"
+      ],
+      "error": null,
+      "returncode": 0,
+      "output_tail": "    = note: furthermore, different functions could have the same address after being merged together\n    = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>\n    = note: `#[warn(unpredictable_function_pointer_comparisons)]` on by default\nhelp: refactor your code, or use `std::ptr::fn_addr_eq` to suppress the lint\n    |\n249 -     let is_linear = ann.activation_output == crate::src_genann::genann_act_linear;\n249 +     let is_linear = std::ptr::fn_addr_eq(ann.activation_output, crate::src_genann::genann_act_linear as extern \"C\" fn(f64) -> f64);\n    |\n\nwarning: `genann` (bin \"genann\" test) generated 1 warning\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_genann_6ygv3jsj/debug/deps/genann-a627438ee2f30fea)\n\n\nrunning 1 test\ntest test_c2r::test_genann_init_no_hidden ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s\n\nwarning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique\n   --> src/src_genann.rs:249:21\n    |\n249 |     let is_linear = ann.activation_output == crate::src_genann::genann_act_linear;\n    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: the address of the same function can vary between different codegen units\n    = note: furthermore, different functions could have the same address after being merged together\n    = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>\n    = note: `#[warn(unpredictable_function_pointer_comparisons)]` on by default\nhelp: refactor your code, or use `std::ptr::fn_addr_eq` to suppress the lint\n    |\n249 -     let is_linear = ann.activation_output == crate::src_genann::genann_act_linear;\n249 +     let is_linear = std::ptr::fn_addr_eq(ann.activation_output, crate::src_genann::genann_act_linear as extern \"C\" fn(f64) -> f64);\n    |\n\nwarning: `genann` (bin \"genann\" test) generated 1 warning\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_genann_6ygv3jsj/debug/deps/genann-a627438ee2f30fea)\n\n\nrunning 1 test\ntest test_c2r::test_genann_multilayer ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s\n\nwarning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique\n   --> src/src_genann.rs:249:21\n    |\n249 |     let is_linear = ann.activation_output == crate::src_genann::genann_act_linear;\n    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: the address of the same function can vary between different codegen units\n    = note: furthermore, different functions could have the same address after being merged together\n    = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>\n    = note: `#[warn(unpredictable_function_pointer_comparisons)]` on by default\nhelp: refactor your code, or use `std::ptr::fn_addr_eq` to suppress the lint\n    |\n249 -     let is_linear = ann.activation_output == crate::src_genann::genann_act_linear;\n249 +     let is_linear = std::ptr::fn_addr_eq(ann.activation_output, crate::src_genann::genann_act_linear as extern \"C\" fn(f64) -> f64);\n    |\n\nwarning: `genann` (bin \"genann\" test) generated 1 warning\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_genann_6ygv3jsj/debug/deps/genann-a627438ee2f30fea)\n\n\nrunning 1 test\ntest test_c2r::test_genann_randomize ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s\n\nwarning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique\n   --> src/src_genann.rs:249:21\n    |\n249 |     let is_linear = ann.activation_output == crate::src_genann::genann_act_linear;\n    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: the address of the same function can vary between different codegen units\n    = note: furthermore, different functions could have the same address after being merged together\n    = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>\n    = note: `#[warn(unpredictable_function_pointer_comparisons)]` on by default\nhelp: refactor your code, or use `std::ptr::fn_addr_eq` to suppress the lint\n    |\n249 -     let is_linear = ann.activation_output == crate::src_genann::genann_act_linear;\n249 +     let is_linear = std::ptr::fn_addr_eq(ann.activation_output, crate::src_genann::genann_act_linear as extern \"C\" fn(f64) -> f64);\n    |\n\nwarning: `genann` (bin \"genann\" test) generated 1 warning\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_genann_6ygv3jsj/debug/deps/genann-a627438ee2f30fea)\n\n\nrunning 1 test\ntest test_c2r::test_genann_run ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s\n\nwarning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique\n   --> src/src_genann.rs:249:21\n    |\n249 |     let is_linear = ann.activation_output == crate::src_genann::genann_act_linear;\n    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: the address of the same function can vary between different codegen units\n    = note: furthermore, different functions could have the same address after being merged together\n    = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>\n    = note: `#[warn(unpredictable_function_pointer_comparisons)]` on by default\nhelp: refactor your code, or use `std::ptr::fn_addr_eq` to suppress the lint\n    |\n249 -     let is_linear = ann.activation_output == crate::src_genann::genann_act_linear;\n249 +     let is_linear = std::ptr::fn_addr_eq(ann.activation_output, crate::src_genann::genann_act_linear as extern \"C\" fn(f64) -> f64);\n    |\n\nwarning: `genann` (bin \"genann\" test) generated 1 warning\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_genann_6ygv3jsj/debug/deps/genann-a627438ee2f30fea)\n\n\nrunning 1 test\ntest test_c2r::test_genann_sigmoid_cached ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s\n\nwarning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique\n   --> src/src_genann.rs:249:21\n    |\n249 |     let is_linear = ann.activation_output == crate::src_genann::genann_act_linear;\n    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: the address of the same function can vary between different codegen units\n    = note: furthermore, different functions could have the same address after being merged together\n    = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>\n    = note: `#[warn(unpredictable_function_pointer_comparisons)]` on by default\nhelp: refactor your code, or use `std::ptr::fn_addr_eq` to suppress the lint\n    |\n249 -     let is_linear = ann.activation_output == crate::src_genann::genann_act_linear;\n249 +     let is_linear = std::ptr::fn_addr_eq(ann.activation_output, crate::src_genann::genann_act_linear as extern \"C\" fn(f64) -> f64);\n    |\n\nwarning: `genann` (bin \"genann\" test) generated 1 warning\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (/tmp/oss_rq2_target_genann_6ygv3jsj/debug/deps/genann-a627438ee2f30fea)\n",
+      "failure_analysis": {
+        "assessment": "pass",
+        "categories": [],
+        "detail": ""
+      },
+      "source_run_dir": "archived_deepseek_v4_pro_oss8_rq2"
+    }
+  },
+  "summary": {
+    "projects": 8,
+    "executed": 8,
+    "compilation_succeeded": 8,
+    "tests_passed": 52,
+    "total_tests": 52,
+    "pass_rate": 1.0,
+    "failure_assessments": {
+      "pass": 8
+    }
+  }
+}

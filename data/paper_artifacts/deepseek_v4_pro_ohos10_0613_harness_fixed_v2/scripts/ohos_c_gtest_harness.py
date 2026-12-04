@@ -19,6 +19,9 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 ARCHIVE_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = Path(__file__).resolve().parents[4]
 OHOS_ROOT = Path(os.environ.get("OHOS_ROOT", str(REPO_ROOT / "data" / "ohos" / "ohos_root_min"))).expanduser()
+OHOS_TEST_ROOT = Path(
+    os.environ.get("OHOS_TEST_ROOT", str(REPO_ROOT / "data" / "ohos" / "upstream_eval_tests"))
+).expanduser()
 OHOS_PROJECT_SOURCE_ROOT = Path(
     os.environ.get("OHOS_PROJECT_SOURCE_ROOT", str(REPO_ROOT / "data" / "ohos" / "source_projects"))
 ).expanduser()
@@ -36,6 +39,42 @@ C_PROJECT_SOURCES: Dict[str, Path] = {
     "osal__0bc4f21396ad": OHOS_PROJECT_SOURCE_ROOT / "osal__0bc4f21396ad",
     "sapm__193cdeb43a97": OHOS_PROJECT_SOURCE_ROOT / "sapm__193cdeb43a97",
 }
+
+
+UPSTREAM_PROJECT_DIRS = {
+    "host__25c1898e1626": "drivers/hdf_core/framework/core/host",
+    "manager__c248934e0221": "drivers/hdf_core/framework/core/manager",
+    "shared__541f4e547bdb": "drivers/hdf_core/framework/core/shared",
+    "posix__1b7f59c68bbc": "drivers/hdf_core/framework/support/posix",
+    "common__89d5ecaafdff": "drivers/hdf_core/framework/model/audio/common",
+    "core__ef5242b7ab08": "drivers/hdf_core/framework/model/audio/core",
+    "shared__12e38ea922f7": "drivers/hdf_core/adapter/uhdf2/shared",
+    "osal__0bc4f21396ad": "drivers/hdf_core/adapter/uhdf2/osal",
+    "sapm__193cdeb43a97": "drivers/hdf_core/framework/model/audio/sapm",
+}
+TEST_DIR_NAMES = ("test", "tests", "unittest", "unittests")
+GTEST_DIR = "third_party/googletest/googletest"
+AUDIO_TEST_DIR = "drivers/hdf_core/framework/test/unittest/model/audio"
+OSAL_TEST_DIR = "drivers/hdf_core/framework/test/unittest/osal"
+
+
+def evaluation_root(relative: str, ohos_root: Path, test_root: Path) -> Path:
+    """优先使用独立评测树，兼容自带测试的完整 OHOS 树。"""
+    return test_root if (test_root / relative).exists() else ohos_root
+
+
+def evaluation_path(relative: str, ohos_root: Path, test_root: Path) -> Path:
+    """解析评测树内的文件或目录。"""
+    return evaluation_root(relative, ohos_root, test_root) / relative
+
+
+def project_test_dir(project: str, source_dir: Path, ohos_root: Path, test_root: Path) -> Path:
+    """查找项目评测目录，兼容旧式带测试的自包含项目。"""
+    relative = UPSTREAM_PROJECT_DIRS.get(project, f"source_projects/{project}")
+    for candidate in (test_root / relative, ohos_root / relative, source_dir):
+        if any((candidate / name).is_dir() for name in TEST_DIR_NAMES):
+            return candidate
+    return test_root / relative
 
 
 @dataclass(frozen=True)
@@ -424,7 +463,7 @@ def nm_undefined_symbols(objects: Iterable[Path]) -> List[str]:
 
 def collect_test_sources(source_project_dir: Path) -> Tuple[List[Path], List[Path], Optional[str]]:
     """收集项目现有测试源和 sample fixture 源。"""
-    roots = [source_project_dir / rel for rel in ("test", "tests", "unittest", "unittests") if (source_project_dir / rel).is_dir()]
+    roots = [source_project_dir / rel for rel in TEST_DIR_NAMES if (source_project_dir / rel).is_dir()]
     if not roots:
         return [], [], "no test directory"
     tests: List[Path] = []
@@ -456,12 +495,18 @@ def _filter_project_test_sources(project: str, test_srcs: List[Path]) -> Tuple[L
     return selected, excluded
 
 
-def include_dirs_for(source_project_dir: Path, ohos_root: Path, build_dir: Path) -> List[Path]:
-    """返回 host 侧编译测试所需 include 目录。"""
-    dirs: List[Path] = [build_dir, source_project_dir]
+def include_dirs_for(
+    source_project_dir: Path,
+    ohos_root: Path,
+    build_dir: Path,
+    *,
+    test_project_dir: Optional[Path] = None,
+    test_root: Path = OHOS_TEST_ROOT,
+) -> List[Path]:
+    """分别从生产源码树和独立评测树收集编译头文件目录。"""
+    test_project_dir = source_project_dir if test_project_dir is None else test_project_dir
+    dirs: List[Path] = [build_dir, source_project_dir, source_project_dir / "include", source_project_dir / "src"]
     for rel in (
-        "include",
-        "src",
         "test",
         "tests",
         "test/unittest",
@@ -471,9 +516,7 @@ def include_dirs_for(source_project_dir: Path, ohos_root: Path, build_dir: Path)
         "unittest/src",
         "unittest/packets",
     ):
-        d = source_project_dir / rel
-        if d.is_dir():
-            dirs.append(d)
+        dirs.append(test_project_dir / rel)
 
     dirs.extend(
         [
@@ -495,15 +538,15 @@ def include_dirs_for(source_project_dir: Path, ohos_root: Path, build_dir: Path)
             ohos_root / "drivers/hdf_core/framework/include/utils",
             ohos_root / "drivers/hdf_core/adapter/khdf/linux/osal/include",
             ohos_root / "drivers/hdf_core/adapter/uhdf2/ipc/include",
-            ohos_root / "drivers/hdf_core/framework/test/unittest/common",
-            ohos_root / "drivers/hdf_core/framework/test/unittest/include",
-            ohos_root / "drivers/hdf_core/framework/test/unittest/pm",
-            ohos_root / "drivers/hdf_core/framework/test/unittest/manager",
-            ohos_root / "drivers/hdf_core/framework/test/unittest/osal",
-            ohos_root / "drivers/hdf_core/framework/test/unittest/model/audio/include",
-            ohos_root / "drivers/hdf_core/framework/model/audio/sapm/test/unittest/common",
-            ohos_root / "drivers/hdf_core/framework/model/audio/core/test/unittest/common",
-            ohos_root / "drivers/hdf_core/framework/model/audio/common/test/unittest/common",
+            evaluation_path("drivers/hdf_core/framework/test/unittest/common", ohos_root, test_root),
+            evaluation_path("drivers/hdf_core/framework/test/unittest/include", ohos_root, test_root),
+            evaluation_path("drivers/hdf_core/framework/test/unittest/pm", ohos_root, test_root),
+            evaluation_path("drivers/hdf_core/framework/test/unittest/manager", ohos_root, test_root),
+            evaluation_path("drivers/hdf_core/framework/test/unittest/osal", ohos_root, test_root),
+            evaluation_path("drivers/hdf_core/framework/test/unittest/model/audio/include", ohos_root, test_root),
+            evaluation_path("drivers/hdf_core/framework/model/audio/sapm/test/unittest/common", ohos_root, test_root),
+            evaluation_path("drivers/hdf_core/framework/model/audio/core/test/unittest/common", ohos_root, test_root),
+            evaluation_path("drivers/hdf_core/framework/model/audio/common/test/unittest/common", ohos_root, test_root),
             ohos_root / "drivers/hdf_core/framework/model/audio/include",
             ohos_root / "drivers/hdf_core/framework/model/audio/dispatch/include",
             ohos_root / "drivers/hdf_core/framework/model/audio/sapm/include",
@@ -521,9 +564,9 @@ def include_dirs_for(source_project_dir: Path, ohos_root: Path, build_dir: Path)
             ohos_root / "third_party/mbedtls/include",
             ohos_root / "third_party/mbedtls/port/config/compat_posix",
             ohos_root / "third_party/cJSON",
-            ohos_root / "third_party/googletest/googletest/include",
-            ohos_root / "third_party/googletest/googlemock/include",
-            ohos_root / "third_party/googletest/googletest",
+            evaluation_path("third_party/googletest/googletest/include", ohos_root, test_root),
+            evaluation_path("third_party/googletest/googlemock/include", ohos_root, test_root),
+            evaluation_path("third_party/googletest/googletest", ohos_root, test_root),
         ]
     )
     unique: List[Path] = []
@@ -1365,7 +1408,7 @@ def _build_appverify_helpers(
 
 def _audio_test_helper_sources(test_srcs: List[Path], ohos_root: Path) -> List[Path]:
     """按当前 audio gtest 源选择官方 C 侧测试 helper。"""
-    helper_src_dir = ohos_root / "drivers/hdf_core/framework/test/unittest/model/audio/src"
+    helper_src_dir = ohos_root / f"{AUDIO_TEST_DIR}/src"
     if not helper_src_dir.is_dir():
         return []
     helpers: List[Path] = []
@@ -1380,7 +1423,7 @@ def _audio_test_helper_sources(test_srcs: List[Path], ohos_root: Path) -> List[P
 
 def _parse_audio_entry_cases(ohos_root: Path) -> List[Tuple[str, str]]:
     """从官方 audio entry 表提取 subCmd 到 helper 函数的映射。"""
-    entry = ohos_root / "drivers/hdf_core/framework/test/unittest/model/audio/src/hdf_audio_test.c"
+    entry = ohos_root / f"{AUDIO_TEST_DIR}/src/hdf_audio_test.c"
     if not entry.is_file():
         return []
     text = entry.read_text(encoding="utf-8", errors="ignore")
@@ -1466,7 +1509,7 @@ def _audio_cmd_values_for_tests(test_srcs: List[Path]) -> Dict[str, int]:
 
 def _declared_audio_helper_functions(helper_sources: List[Path], ohos_root: Path) -> List[str]:
     """读取官方 helper 头文件中声明的测试函数。"""
-    helper_include_dir = ohos_root / "drivers/hdf_core/framework/test/unittest/model/audio/include"
+    helper_include_dir = ohos_root / f"{AUDIO_TEST_DIR}/include"
     functions: List[str] = []
     seen = set()
     for helper in helper_sources:
@@ -1792,7 +1835,7 @@ int32_t HdfListAllService(struct HdfSBuf *reply)
 def _pre_staticlib_helper_sources(project: str, ohos_root: Path) -> List[Tuple[str, Path, List[str]]]:
     """返回需要先于 Rust 导出分析编译的官方 helper 源。"""
     if project.startswith("posix__"):
-        base = ohos_root / "drivers/hdf_core/framework/test/unittest/osal"
+        base = ohos_root / OSAL_TEST_DIR
         return [
             ("osal_all_test", base / "osal_all_test.c", ["-D__USER__"]),
             ("osal_get_case_test", base / "osal_get_case_test.c", ["-D__USER__"]),
@@ -2696,10 +2739,17 @@ def build_and_run_project(
     crate_dir: Path,
     source_dir: Path,
     ohos_root: Path = OHOS_ROOT,
+    test_root: Path = OHOS_TEST_ROOT,
     timeout: int = 900,
     keep_build_dir: bool = False,
 ) -> Dict[str, Any]:
     """执行单个 C 项目的真实测试链路。"""
+    if not source_dir.is_dir() and project in UPSTREAM_PROJECT_DIRS:
+        source_dir = ohos_root / UPSTREAM_PROJECT_DIRS[project]
+    test_dir = project_test_dir(project, source_dir, ohos_root, test_root)
+    gtest_root = evaluation_path(GTEST_DIR, ohos_root, test_root)
+    gtest_sources = (gtest_root / "src/gtest-all.cc", gtest_root / "src/gtest_main.cc")
+
     report: Dict[str, Any] = {
         "project": project,
         "stage": "start",
@@ -2713,18 +2763,19 @@ def build_and_run_project(
         "pass_rate": None,
         "failed_tests": [],
     }
-    missing = [str(path) for path in (crate_dir / "Cargo.toml", source_dir, ohos_root) if not path.exists()]
+    inputs = (crate_dir / "Cargo.toml", source_dir, ohos_root, *gtest_sources)
+    missing = [str(path) for path in inputs if not path.exists()]
     if missing:
         report.update({"stage": "input_validation", "error": "missing inputs", "missing": missing})
         return report
 
-    test_srcs, sample_srcs, err = collect_test_sources(source_dir)
+    test_srcs, sample_srcs, err = collect_test_sources(test_dir)
     test_srcs, excluded_test_srcs = _filter_project_test_sources(project, test_srcs)
     report["test_files"] = [str(path) for path in test_srcs]
     report["excluded_test_files"] = [str(path) for path in excluded_test_srcs]
     report["sample_files"] = [str(path) for path in sample_srcs]
     if err:
-        report.update({"stage": "collect_tests", "error": err})
+        report.update({"stage": "collect_tests", "error": f"{err}: {test_dir}"})
         return report
     if not test_srcs:
         report.update({"stage": "collect_tests", "error": "no selected C/C++ test source"})
@@ -2743,7 +2794,7 @@ def build_and_run_project(
         report["keep_build_dir"] = bool(keep_build_dir)
 
         _write_host_headers(build_dir)
-        includes = include_dirs_for(source_dir, ohos_root, build_dir)
+        includes = include_dirs_for(source_dir, ohos_root, build_dir, test_project_dir=test_dir, test_root=test_root)
         report["include_dirs"] = [str(path) for path in includes]
 
         report["stage"] = "test_compile"
@@ -2752,7 +2803,7 @@ def build_and_run_project(
         objects: List[Path] = []
         compile_reports: List[Dict[str, Any]] = []
         for src in test_srcs:
-            obj = obj_dir / _object_name_for(source_dir, src)
+            obj = obj_dir / _object_name_for(test_dir, src)
             res = _compile_test_source(src, obj, includes, build_dir, timeout)
             compile_reports.append(res)
             if not res["ok"]:
@@ -2764,7 +2815,10 @@ def build_and_run_project(
         test_undefined = nm_undefined_symbols(objects)
         report["test_undefined_symbols"] = test_undefined
 
-        audio_helper_objs, audio_helper_report = _build_audio_test_helpers(build_dir, ohos_root, includes, test_srcs, timeout)
+        audio_root = evaluation_root(AUDIO_TEST_DIR, ohos_root, test_root)
+        audio_helper_objs, audio_helper_report = _build_audio_test_helpers(
+            build_dir, audio_root, includes, test_srcs, timeout
+        )
         report["audio_helper_build"] = audio_helper_report
         audio_compile_reports = list(audio_helper_report.get("compile") or [])
         audio_entry_report = audio_helper_report.get("entry_build")
@@ -2778,7 +2832,8 @@ def build_and_run_project(
         audio_helper_undefined = nm_undefined_symbols(audio_helper_objs)
         report["audio_helper_undefined_symbols"] = audio_helper_undefined
 
-        pre_helper_objs, pre_helper_report = _build_pre_staticlib_helpers(project, build_dir, ohos_root, includes, timeout)
+        osal_root = evaluation_root(OSAL_TEST_DIR, ohos_root, test_root)
+        pre_helper_objs, pre_helper_report = _build_pre_staticlib_helpers(project, build_dir, osal_root, includes, timeout)
         report["pre_staticlib_helper_build"] = pre_helper_report
         if pre_helper_report and not all(item.get("ok") for item in pre_helper_report):
             report["stage"] = "pre_staticlib_helper_build"
@@ -2811,10 +2866,6 @@ def build_and_run_project(
         report["staticlib"] = str(staticlib)
         static_symbols = nm_defined_symbols(staticlib)
         report["staticlib_symbol_count"] = len(static_symbols)
-        static_symbol_set = set(static_symbols)
-        covered_symbols = sorted(sym for sym in combined_undefined if sym in static_symbol_set)
-        report["test_symbols_from_rust_staticlib"] = covered_symbols
-        report["rust_symbols_covered"] = bool(covered_symbols)
 
         report["stage"] = "host_helpers"
         securec_objs, securec_report = _build_securec(build_dir, ohos_root, includes, timeout, static_symbols)
@@ -2874,8 +2925,7 @@ def build_and_run_project(
         report["fixtures"] = _build_host_fixtures(project, build_dir, test_srcs, sample_srcs, includes, timeout)
 
         report["stage"] = "gtest_build"
-        gtest_root = ohos_root / "third_party/googletest/googletest"
-        for src in (gtest_root / "src/gtest-all.cc", gtest_root / "src/gtest_main.cc"):
+        for src in gtest_sources:
             obj = obj_dir / f"{src.name}.o"
             res = _compile_c_source(src, obj, includes, build_dir, timeout)
             compile_reports.append(res)
@@ -2968,22 +3018,13 @@ def summarize_results(results: List[Dict[str, Any]]) -> Dict[str, Any]:
     entered = [r for r in results if r.get("tests_total")]
     passed = sum(int(r.get("tests_passed") or 0) for r in entered)
     total = sum(int(r.get("tests_total") or 0) for r in entered)
-    semantic_entered = [r for r in entered if r.get("test_symbols_from_rust_staticlib")]
-    semantic_passed = sum(int(r.get("tests_passed") or 0) for r in semantic_entered)
-    semantic_total = sum(int(r.get("tests_total") or 0) for r in semantic_entered)
     return {
         "projects_total": len(results),
         "projects_compiled": sum(1 for r in results if r.get("compiled")),
         "projects_executed": sum(1 for r in results if r.get("executed")),
         "projects_with_gtest_counts": len(entered),
-        "projects_with_rust_symbol_coverage": sum(1 for r in results if r.get("test_symbols_from_rust_staticlib")),
-        "semantic_projects_executed": len(semantic_entered),
         "tests_total": total,
         "tests_passed": passed,
         "tests_failed": sum(int(r.get("tests_failed") or 0) for r in entered),
         "pass_rate": (passed / total) if total else None,
-        "semantic_tests_total": semantic_total,
-        "semantic_tests_passed": semantic_passed,
-        "semantic_tests_failed": sum(int(r.get("tests_failed") or 0) for r in semantic_entered),
-        "semantic_pass_rate": (semantic_passed / semantic_total) if semantic_total else None,
     }

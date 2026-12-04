@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Export the paper-aligned metrics shipped with this repository."""
+"""从仓库内的证据导出并核对论文指标。"""
 
 from __future__ import annotations
 
 import csv
 import json
 from pathlib import Path
+from statistics import mean
 from typing import Any, Dict, Iterable, List
 
 
@@ -24,6 +25,8 @@ DEFAULT_LOG_DIR = LOG_DIR
 
 METHOD_SUMMARY_JSON = SOURCE_SUMMARY_DIR / "method_comparison_metrics.json"
 ABLATION_SUMMARY_JSON = SOURCE_SUMMARY_DIR / "ablation_ohos10_full_metrics_summary.json"
+KB_TRANSFER_JSON = SOURCE_SUMMARY_DIR / "kb_transfer_ohos10_summary.json"
+ADOPTION_JSON = SOURCE_SUMMARY_DIR / "rq4_ohos10_experience_adoption.json"
 OHOS_ARCHIVE_JSON = (
     REPO_ROOT
     / "data"
@@ -36,23 +39,48 @@ OSS8_ARCHIVE_JSON = (
     REPO_ROOT
     / "data"
     / "paper_artifacts"
-    / "deepseek_v4_pro_oss8_0613_rq2_100pct_minimal"
+    / "deepseek_v4_pro_oss8_rq2_minimal"
     / "results"
     / "summary.json"
 )
 
-METHOD_ORDER = ["Ours", "Claude Code", "C2Rust", "C2SaferRust", "EvoC2Rust", "Tymcrat"]
+METHOD_ORDER = ["Ours", "Claude Code", "RustPrint", "C2Rust", "C2SaferRust", "EvoC2Rust", "Tymcrat"]
+METRIC_COLUMNS = {
+    "ICompRate": ("incremental_compile_rate", "incremental"),
+    "TestPass": ("test_pass_rate", "tests"),
+    "Unsafe": ("raw_unsafe_rate", "raw_unsafe"),
+    "RequiredUnsafe": ("required_unsafe_rate", "required_unsafe"),
+}
+OSS8_TEST_COUNTS = {"urlparser": 3, "avl": 2, "ht": 1, "qsort": 6, "buffer": 14, "rgba": 10, "quadtree": 4, "genann": 12}
+ADOPTION_COUNTS = {
+    "target_prompts": 632,
+    "knowledge_guided_prompts": 530,
+    "interface_prompts": 505,
+    "fragment_prompts": 398,
+    "mapped_functions": 528,
+    "module_structural_reuse": 260,
+    "module_domain_reuse": 430,
+}
+ADOPTION_RATES = {
+    "knowledge_guided_prompts": ("target_prompts", "83.86"),
+    "module_structural_reuse": ("mapped_functions", "49.24"),
+    "module_domain_reuse": ("mapped_functions", "81.44"),
+}
 CSV_NAME_BY_RQ = {
     "rq1": "rq1_method_metric_avg.csv",
     "rq2": "rq2_method_metric_avg.csv",
     "rq3": "rq3_method_metric_avg.csv",
     "rq4": "rq4_method_metric_avg.csv",
+    "kb_transfer": "kb_transfer_ohos10_summary.csv",
+    "adoption": "rq4_ohos10_experience_adoption.csv",
 }
 STRUCTURED_NAME_BY_RQ = {
     "rq1": "rq1_ohos10_method_comparison.json",
     "rq2": "rq2_oss8_method_comparison.json",
     "rq3": "rq3_ohos10_ablation.json",
     "rq4": "rq4_case_evidence.json",
+    "kb_transfer": "kb_transfer_ohos10_summary.json",
+    "adoption": "rq4_ohos10_experience_adoption.json",
 }
 RQ_SECTION_TITLES = {
     "rq1": "RQ1: OHOS test5",
@@ -120,23 +148,85 @@ def display_pct(value: float | int | None) -> str:
     return f"{float(value) * 100:.2f}%"
 
 
+def comparison_rows(
+    entries: List[Dict[str, Any]], projects: List[str], columns: List[str]
+) -> List[Dict[str, str]]:
+    """核对分项目计数与宏平均，再格式化方法对比表。"""
+    rows = []
+    for entry in entries:
+        method = entry["method"]
+        members = entry["projects"]
+        if [row["project"] for row in members] != projects:
+            raise AssertionError(f"{method}: unexpected project list")
+        output = {"Method": method}
+        for column in columns:
+            macro_key, key = METRIC_COLUMNS[column]
+            rates = []
+            for row in members:
+                metric = row[key]
+                num, den = metric["num"], metric["den"]
+                if not 0 <= num <= den:
+                    raise AssertionError(f"{method} {row['project']} {column}: invalid counts {num}/{den}")
+                rate = num / den if den else 0.0
+                if rate != metric["rate"]:
+                    raise AssertionError(f"{method} {row['project']} {column}: count and rate disagree")
+                rates.append(rate)
+            actual = pct(entry["metrics"][macro_key])
+            if pct(mean(rates)) != actual:
+                raise AssertionError(f"{method} {column}: project counts and macro average disagree")
+            output[column] = actual
+        rows.append(output)
+    return rows
+
+
 def method_rows(method_summary: Dict[str, Any], suite: str) -> List[Dict[str, str]]:
     """提取 RQ1/RQ2 方法对比主表。"""
     entries = {item["method"]: item for item in method_summary["summaries"][suite]}
-    rows: List[Dict[str, str]] = []
-    for method in METHOD_ORDER:
-        item = entries[method]
-        metrics = item["metrics"]
-        rows.append(
-            {
-                "Method": method,
-                "ICompRate": pct(metrics["incremental_compile_rate"]),
-                "TestPass": pct(metrics["test_pass_rate"]),
-                "Unsafe": pct(metrics["raw_unsafe_rate"]),
-                "RequiredUnsafe": pct(metrics["required_unsafe_rate"]),
-            }
-        )
-    return rows
+    if suite == "OSS8":
+        for method, entry in entries.items():
+            counts = {row["project"]: row["tests"]["den"] for row in entry["projects"]}
+            if counts != OSS8_TEST_COUNTS:
+                raise AssertionError(f"{method}: unexpected OSS8 test denominators {counts}")
+            if method in {"Ours", "Claude Code", "C2Rust", "RustPrint"}:
+                passes = {row["project"]: row["tests"]["num"] for row in entry["projects"]}
+                expected = dict(OSS8_TEST_COUNTS)
+                if method == "RustPrint":
+                    expected["avl"] = 1
+                if passes != expected:
+                    raise AssertionError(f"{method}: unexpected OSS8 passes {passes}")
+    return comparison_rows(
+        [entries[method] for method in METHOD_ORDER],
+        method_summary["project_sets"][suite],
+        list(METRIC_COLUMNS),
+    )
+
+
+def adoption_rows(report: Dict[str, Any], projects: List[str]) -> List[Dict[str, str]]:
+    """核对 Table 9 的十个模块、合计及比例。"""
+    aliases = {"shared__12e38ea922f7": "shared_12", "shared__541f4e547bdb": "shared_541"}
+    modules = [aliases.get(project, project.split("__", 1)[0]) for project in projects]
+    counts = report["projects"]
+    if sorted(row["project"] for row in counts) != sorted(modules):
+        raise AssertionError("Table 9: unexpected module list")
+    pooled = report["pooled"]
+    for key, expected in ADOPTION_COUNTS.items():
+        observed = sum(row[key] for row in counts)
+        if observed != pooled[key] or observed != expected:
+            raise AssertionError(f"Table 9 {key}: expected {expected}, got {observed}; pooled {pooled[key]}")
+    output = [
+        {"Module": row["project"], **{key: str(row[key]) for key in ADOPTION_COUNTS}}
+        for row in counts
+    ]
+    total = {"Module": "Pooled", **{key: str(pooled[key]) for key in ADOPTION_COUNTS}}
+    for key, (denominator, expected) in ADOPTION_RATES.items():
+        rate_key = f"{key}_rate"
+        actual = pooled[key] / pooled[denominator]
+        if actual != pooled[rate_key] or pct(actual) != expected:
+            raise AssertionError(f"Table 9 {rate_key}: expected {expected}%, got {display_pct(actual)}")
+        total[rate_key] = expected
+        for row in output:
+            row[rate_key] = ""
+    return [*output, total]
 
 
 def ablation_rows(ablation_summary: Dict[str, Any]) -> List[Dict[str, str]]:
@@ -179,35 +269,52 @@ def assert_key_numbers(
     ohos_rows: List[Dict[str, str]],
     oss8_rows: List[Dict[str, str]],
     rq3_rows: List[Dict[str, str]],
+    kb_rows: List[Dict[str, str]],
 ) -> List[str]:
-    """断言 README/论文中的关键数字没有漂移。"""
+    """断言 RQ1–RQ3 和 Table 8 的论文宏平均值。"""
     checks = []
-    ohos_ours = next(row for row in ohos_rows if row["Method"] == "Ours")
-    oss8_ours = next(row for row in oss8_rows if row["Method"] == "Ours")
     expected = {
-        "RQ1 Ours ICompRate": (ohos_ours["ICompRate"], "100.00"),
-        "RQ1 Ours TestPass": (ohos_ours["TestPass"], "94.92"),
-        "RQ1 Ours Unsafe": (ohos_ours["Unsafe"], "16.35"),
-        "RQ2 Ours ICompRate": (oss8_ours["ICompRate"], "100.00"),
-        "RQ2 Ours TestPass": (oss8_ours["TestPass"], "100.00"),
-        "RQ2 Ours Unsafe": (oss8_ours["Unsafe"], "8.59"),
+        "RQ1": {
+            "Ours": ("100.00", "94.92", "16.35", "8.48"),
+            "Claude Code": ("100.00", "80.08", "33.67", "14.00"),
+            "RustPrint": ("80.00", "40.25", "6.19", "3.12"),
+            "C2Rust": ("99.58", "67.50", "58.11", "13.82"),
+            "C2SaferRust": ("79.99", "40.92", "27.63", "8.54"),
+            "EvoC2Rust": ("0.00", "0.00", "1.16", "0.28"),
+            "Tymcrat": ("9.09", "0.00", "38.03", "17.73"),
+        },
+        "RQ2": {
+            "Ours": ("100.00", "100.00", "8.59", "2.94"),
+            "Claude Code": ("100.00", "100.00", "4.04", "1.84"),
+            "RustPrint": ("100.00", "93.75", "0.00", "0.00"),
+            "C2Rust": ("100.00", "100.00", "42.88", "21.55"),
+            "C2SaferRust": ("100.00", "46.88", "24.19", "10.08"),
+            "EvoC2Rust": ("22.30", "12.50", "1.33", "0.31"),
+            "Tymcrat": ("49.14", "0.00", "17.29", "11.27"),
+        },
+        "RQ3": {
+            "A1": ("95.82", "39.29", "15.95", "7.19"),
+            "A2": ("100.00", "94.92", "22.52", "9.83"),
+            "A3": ("100.00", "94.92", "16.35", "8.48"),
+        },
+        "Table 8": {
+            "Claude Code-only": ("100.00", "80.08", "33.67"),
+            "Claude Code + KB": ("100.00", "83.92", "32.05"),
+            "His2Trans": ("100.00", "94.92", "16.35"),
+        },
     }
-    for index, expected_values in enumerate(
-        [
-            ("95.82", "39.29", "15.95"),
-            ("100.00", "94.92", "22.52"),
-            ("100.00", "94.92", "16.35"),
-        ]
-    ):
-        row = rq3_rows[index]
-        expected[f"RQ3 {row['Group']} ICompRate"] = (row["ICompRate"], expected_values[0])
-        expected[f"RQ3 {row['Group']} TestPass"] = (row["TestPass"], expected_values[1])
-        expected[f"RQ3 {row['Group']} Unsafe"] = (row["Unsafe"], expected_values[2])
-
-    for name, (actual, want) in expected.items():
-        if actual != want:
-            raise AssertionError(f"{name}: expected {want}, got {actual}")
-        checks.append(f"{name}: {actual}")
+    tables = {"RQ1": ohos_rows, "RQ2": oss8_rows, "RQ3": rq3_rows, "Table 8": kb_rows}
+    for table, rows in tables.items():
+        label = "Group" if table == "RQ3" else "Method"
+        if [row[label] for row in rows] != list(expected[table]):
+            raise AssertionError(f"{table}: unexpected row labels")
+        for row in rows:
+            name = row[label]
+            for column, want in zip(METRIC_COLUMNS, expected[table][name]):
+                actual = row[column]
+                if actual != want:
+                    raise AssertionError(f"{table} {name} {column}: expected {want}, got {actual}")
+                checks.append(f"{table} {name} {column}: {actual}")
     return checks
 
 
@@ -268,7 +375,7 @@ def compute_actual_metrics(structured_json_dir: Path) -> Dict[str, Dict[str, Dic
         rows = load_json(path).get("rows") or []
         table: Dict[str, Dict[str, float | None]] = {}
         for row in rows:
-            name_col = "Method" if "Method" in row else "Group" if "Group" in row else "Case"
+            name_col = next(key for key in ("Method", "Group", "Case", "Module") if key in row)
             metrics = {
                 key: maybe_number(value)
                 for key, value in row.items()
@@ -284,6 +391,8 @@ def build_summary_payload(
     oss8_rows: List[Dict[str, str]],
     rq3: List[Dict[str, str]],
     rq4: List[Dict[str, str]],
+    kb_rows: List[Dict[str, str]],
+    adoption: List[Dict[str, str]],
     checks: List[str],
 ) -> Dict[str, Any]:
     """组装当前论文指标总览。"""
@@ -294,6 +403,8 @@ def build_summary_payload(
             "ablation": str(ABLATION_SUMMARY_JSON.relative_to(REPO_ROOT)),
             "ohos_archive": str(OHOS_ARCHIVE_JSON.relative_to(REPO_ROOT)),
             "oss8_archive": str(OSS8_ARCHIVE_JSON.relative_to(REPO_ROOT)),
+            "kb_transfer": str(KB_TRANSFER_JSON.relative_to(REPO_ROOT)),
+            "adoption": str(ADOPTION_JSON.relative_to(REPO_ROOT)),
         },
         "key_number_checks": checks,
         "tables": {
@@ -301,6 +412,8 @@ def build_summary_payload(
             "rq2_oss8_method_comparison": oss8_rows,
             "rq3_ohos10_ablation": rq3,
             "rq4_case_evidence": rq4,
+            "kb_transfer_ohos10": kb_rows,
+            "rq4_ohos10_experience_adoption": adoption,
         },
     }
 
@@ -346,6 +459,15 @@ def write_markdown_summary(payload: Dict[str, Any]) -> None:
             ["Case", "Boundary", "Evidence", "PaperSection"],
         )
     )
+    parts.append(
+        markdown_table(
+            "Table 8. OHOS10 Knowledge Base Transfer",
+            tables["kb_transfer_ohos10"],
+            ["Method", "ICompRate", "TestPass", "Unsafe"],
+        )
+    )
+    adoption = tables["rq4_ohos10_experience_adoption"]
+    parts.append(markdown_table("Table 9. OHOS10 Knowledge Delivery and Adoption", adoption, list(adoption[-1])))
     SUMMARY_MD.write_text("\n".join(parts).rstrip() + "\n", encoding="utf-8")
 
 
@@ -377,7 +499,14 @@ def main() -> int:
     oss8_rows = method_rows(method_summary, "OSS8")
     rq3 = ablation_rows(ablation_summary)
     rq4 = rq4_rows()
-    checks = assert_key_numbers(ohos_rows, oss8_rows, rq3)
+    kb_report = load_json(KB_TRANSFER_JSON)
+    kb_rows = comparison_rows(
+        kb_report["summaries"], method_summary["project_sets"]["OHOS10"], ["ICompRate", "TestPass", "Unsafe"]
+    )
+    adoption_report = load_json(ADOPTION_JSON)
+    adoption = adoption_rows(adoption_report, method_summary["project_sets"]["OHOS10"])
+    checks = assert_key_numbers(ohos_rows, oss8_rows, rq3, kb_rows)
+    checks.extend(f"Table 9 {key}: {value}" for key, value in adoption[-1].items() if key != "Module")
 
     write_csv(
         REFERENCE_DIR / "rq1_method_metric_avg.csv",
@@ -405,7 +534,14 @@ def main() -> int:
     write_json(STRUCTURED_DIR / "rq3_ohos10_ablation.json", {"rows": rq3})
     write_json(STRUCTURED_DIR / "rq4_case_evidence.json", {"rows": rq4})
 
-    payload = build_summary_payload(ohos_rows, oss8_rows, rq3, rq4, checks)
+    for key, rows, report in [
+        ("kb_transfer", kb_rows, kb_report),
+        ("adoption", adoption, adoption_report),
+    ]:
+        write_csv(REFERENCE_DIR / CSV_NAME_BY_RQ[key], list(rows[-1]), rows)
+        write_json(STRUCTURED_DIR / STRUCTURED_NAME_BY_RQ[key], {**report, "rows": rows})
+
+    payload = build_summary_payload(ohos_rows, oss8_rows, rq3, rq4, kb_rows, adoption, checks)
     write_json(SUMMARY_JSON, payload)
     write_markdown_summary(payload)
     print(f"wrote {SUMMARY_MD.relative_to(REPO_ROOT)}")

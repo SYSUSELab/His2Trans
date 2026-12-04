@@ -1,3 +1,5 @@
+# 读取历史评估证据并生成编译告警与 unsafe 分类报告。
+
 from __future__ import annotations
 
 import argparse
@@ -15,7 +17,7 @@ HIS2TRANS_ROOT = THIS_FILE.parents[2]
 WORKSPACE_ROOT = HIS2TRANS_ROOT.parent
 ASE_ROOT = WORKSPACE_ROOT / "ASE"
 C2R_LATEST_ROOT = WORKSPACE_ROOT / "c2-rust_framework" / "paper_tables_postprocess" / "latest"
-STRUCTURED_JSON_ROOT = HIS2TRANS_ROOT / "data" / "paper_metric_exports" / "generated_structured_json"
+STRUCTURED_JSON_ROOT = C2R_LATEST_ROOT / "inputs" / "structured_json"
 DEFAULT_REPORT_PATH = ASE_ROOT / "reviewer_warning_unsafe_taxonomy.md"
 
 RQ2_INCLUDED_PROJECTS = (
@@ -27,7 +29,6 @@ RQ2_INCLUDED_PROJECTS = (
     "urlparser",
     "genann",
     "avl",
-    "zopfli",
 )
 
 WARNING_CATEGORY_ORDER = (
@@ -199,19 +200,19 @@ class UnsafeSummary:
     examples: Dict[str, list[UnsafeSite]]
 
 
-def warning_dataset_specs() -> tuple[DatasetSpec, ...]:
+def warning_dataset_specs(structured_json_root: Path = STRUCTURED_JSON_ROOT) -> tuple[DatasetSpec, ...]:
     return (
         DatasetSpec(
             method="His2Trans (Claude, RQ1)",
             rq="rq1",
             kind="structured",
-            path=STRUCTURED_JSON_ROOT / "rq1_claude.json",
+            path=structured_json_root / "rq1_claude.json",
         ),
         DatasetSpec(
             method="His2Trans (DeepSeek K=5, RQ1)",
             rq="rq1",
             kind="structured",
-            path=STRUCTURED_JSON_ROOT / "rq1_k5.json",
+            path=structured_json_root / "rq1_k5.json",
         ),
         DatasetSpec(
             method="C2Rust",
@@ -229,21 +230,21 @@ def warning_dataset_specs() -> tuple[DatasetSpec, ...]:
             method="His2Trans (DeepSeek, RQ2)",
             rq="rq2",
             kind="structured",
-            path=STRUCTURED_JSON_ROOT / "rq2_deepseek.json",
+            path=structured_json_root / "rq2_deepseek.json",
         ),
         DatasetSpec(
             method="His2Trans (Claude, RQ2)",
             rq="rq2",
             kind="structured",
-            path=STRUCTURED_JSON_ROOT / "rq2_claude.json",
+            path=structured_json_root / "rq2_claude.json",
         ),
     )
 
 
-def unsafe_dataset_specs() -> tuple[UnsafeSourceSpec, ...]:
-    rq1_claude = json.loads((STRUCTURED_JSON_ROOT / "rq1_claude.json").read_text(encoding="utf-8"))
-    rq2_deepseek = json.loads((STRUCTURED_JSON_ROOT / "rq2_deepseek.json").read_text(encoding="utf-8"))
-    rq2_claude = json.loads((STRUCTURED_JSON_ROOT / "rq2_claude.json").read_text(encoding="utf-8"))
+def unsafe_dataset_specs(structured_json_root: Path = STRUCTURED_JSON_ROOT) -> tuple[UnsafeSourceSpec, ...]:
+    rq1_claude = json.loads((structured_json_root / "rq1_claude.json").read_text(encoding="utf-8"))
+    rq2_deepseek = json.loads((structured_json_root / "rq2_deepseek.json").read_text(encoding="utf-8"))
+    rq2_claude = json.loads((structured_json_root / "rq2_claude.json").read_text(encoding="utf-8"))
 
     rq1_project_dirs = tuple(
         Path(project["project_dir"])
@@ -802,9 +803,23 @@ def build_markdown_report(
     return "\n".join(lines).rstrip() + "\n"
 
 
-def generate_default_report(report_path: Path = DEFAULT_REPORT_PATH) -> Path:
-    warning_summaries = summarize_warning_taxonomy(warning_dataset_specs())
-    unsafe_summaries = summarize_unsafe_taxonomy(unsafe_dataset_specs())
+def generate_default_report(
+    report_path: Path = DEFAULT_REPORT_PATH,
+    *,
+    structured_json_root: Path = STRUCTURED_JSON_ROOT,
+) -> Path:
+    warning_specs = warning_dataset_specs(structured_json_root)
+    for spec in warning_specs:
+        exists = spec.path.is_dir() if spec.kind == "project_json_dir" else spec.path.is_file()
+        if not exists:
+            raise FileNotFoundError(f"缺少 {spec.method} 的历史告警数据: {spec.path}")
+    unsafe_specs = unsafe_dataset_specs(structured_json_root)
+    for spec in unsafe_specs:
+        for project_dir in spec.project_dirs:
+            if not project_dir.is_dir():
+                raise FileNotFoundError(f"缺少 {spec.method} 的历史 Rust 项目: {project_dir}")
+    warning_summaries = summarize_warning_taxonomy(warning_specs)
+    unsafe_summaries = summarize_unsafe_taxonomy(unsafe_specs)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(build_markdown_report(warning_summaries, unsafe_summaries), encoding="utf-8")
     return report_path
@@ -818,8 +833,17 @@ def main() -> None:
         default=DEFAULT_REPORT_PATH,
         help="Markdown report output path.",
     )
+    parser.add_argument(
+        "--structured-json-root",
+        type=Path,
+        default=STRUCTURED_JSON_ROOT,
+        help="包含历史 RQ1/RQ2 报告的目录。报告中的 Rust 项目路径须可访问。",
+    )
     args = parser.parse_args()
-    path = generate_default_report(args.output)
+    try:
+        path = generate_default_report(args.output, structured_json_root=args.structured_json_root)
+    except FileNotFoundError as exc:
+        parser.error(str(exc))
     print(path)
 
 

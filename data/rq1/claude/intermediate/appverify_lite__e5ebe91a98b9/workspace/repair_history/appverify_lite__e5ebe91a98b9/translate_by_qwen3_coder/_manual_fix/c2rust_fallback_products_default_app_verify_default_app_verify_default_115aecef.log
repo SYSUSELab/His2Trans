@@ -1,7 +1,0 @@
-cmd: /data/home/wangshb/.cargo/bin/c2rust transpile /data/home/wangshb/c2-rust_framework/translation_outputs/deepseek-coder-ohos5_reuseS1_topk1/intermediate/appverify_lite__e5ebe91a98b9/workspace/incremental_work/appverify_lite__e5ebe91a98b9/translate_by_qwen3_coder/.c2r_c2rust_fallback/products_default_app_verify_default/app_verify_default_115aecef.c -- -Wno-error -Wno-macro-redefined -Wno-builtin-macro-redefined -Wno-ignored-attributes
-returncode: 0
----- stdout ----
-Transpiling app_verify_default_115aecef.c
-
----- stderr ----
-

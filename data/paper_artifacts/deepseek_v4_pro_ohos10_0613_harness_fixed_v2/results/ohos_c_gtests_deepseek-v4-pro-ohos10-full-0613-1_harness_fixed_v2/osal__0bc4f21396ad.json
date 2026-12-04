@@ -284,8 +284,6 @@
   },
   "staticlib": "/tmp/paper_ohos_c_gtest_osal__0bc4f21396ad_sbbwxvxg/build/crate/target/release/libosal__0bc4f21396ad.a",
   "staticlib_symbol_count": 340,
-  "test_symbols_from_rust_staticlib": [],
-  "rust_symbols_covered": false,
   "securec_build": [
     {
       "cmd": [

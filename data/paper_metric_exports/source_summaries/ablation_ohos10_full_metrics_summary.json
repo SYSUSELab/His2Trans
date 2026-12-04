@@ -8,14 +8,14 @@
       "setting": "initial function translation",
       "note": "no compiler-driven incremental repair; no post-repair agent",
       "run_dirs": {
-        "incremental_compile": "/data/home/wangshb/c2-rust_framework/experiment_runs/ablation-ohos10-a1-initial-translation/raw/framework_output",
+        "incremental_compile": "experiment://experiment_runs/ablation-ohos10-a1-initial-translation/raw/framework_output",
         "gtest": "ablation-ohos10-a1-initial-translation",
-        "unsafe": "/data/home/wangshb/c2-rust_framework/experiment_runs/ablation-ohos10-a1-initial-translation"
+        "unsafe": "experiment://experiment_runs/ablation-ohos10-a1-initial-translation"
       },
       "artifact_paths": {
-        "incremental_compile_json": "/data/home/wangshb/c2-rust_framework/paper_experiments/results/incremental_compile_ablation-ohos10-a1-initial-translation.json",
-        "gtest_summary_json": "/data/home/wangshb/c2-rust_framework/paper_experiments/results/ablation_ohos10_a1_initial_translation_gtests/summary.json",
-        "required_unsafe_json": "/data/home/wangshb/c2-rust_framework/paper_experiments/results/required_unsafe_ablation-ohos10-a1-initial-translation.json"
+        "incremental_compile_json": "experiment://paper_experiments/results/incremental_compile_ablation-ohos10-a1-initial-translation.json",
+        "gtest_summary_json": "experiment://paper_experiments/results/ablation_ohos10_a1_initial_translation_gtests/summary.json",
+        "required_unsafe_json": "experiment://paper_experiments/results/required_unsafe_ablation-ohos10-a1-initial-translation.json"
       },
       "summary": {
         "project_count": 10,
@@ -363,14 +363,14 @@
       "setting": "A1 + compiler-driven per-function repair",
       "note": "no post-repair agent",
       "run_dirs": {
-        "incremental_compile": "/data/home/wangshb/c2-rust_framework/experiment_runs/ablation-ohos10-a2-incremental-repair/raw/framework_output",
+        "incremental_compile": "experiment://experiment_runs/ablation-ohos10-a2-incremental-repair/raw/framework_output",
         "gtest": "ablation-ohos10-a2-incremental-repair",
-        "unsafe": "/data/home/wangshb/c2-rust_framework/experiment_runs/ablation-ohos10-a2-incremental-repair"
+        "unsafe": "experiment://experiment_runs/ablation-ohos10-a2-incremental-repair"
       },
       "artifact_paths": {
-        "incremental_compile_json": "/data/home/wangshb/c2-rust_framework/paper_experiments/results/incremental_compile_ablation-ohos10-a2-incremental-repair.json",
-        "gtest_summary_json": "/data/home/wangshb/c2-rust_framework/paper_experiments/results/ablation_ohos10_a2_incremental_repair_gtests/summary.json",
-        "required_unsafe_json": "/data/home/wangshb/c2-rust_framework/paper_experiments/results/required_unsafe_ablation-ohos10-a2-incremental-repair.json"
+        "incremental_compile_json": "experiment://paper_experiments/results/incremental_compile_ablation-ohos10-a2-incremental-repair.json",
+        "gtest_summary_json": "experiment://paper_experiments/results/ablation_ohos10_a2_incremental_repair_gtests/summary.json",
+        "required_unsafe_json": "experiment://paper_experiments/results/required_unsafe_ablation-ohos10-a2-incremental-repair.json"
       },
       "summary": {
         "project_count": 10,
@@ -716,16 +716,16 @@
     {
       "group": "A3",
       "setting": "A2 + post-repair agent",
-      "note": "uses RQ2 replacement output deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2 as requested",
+      "note": "A2 + project-level multi-channel refinement agent (full His2Trans)",
       "run_dirs": {
-        "incremental_compile": "/data/home/wangshb/c2-rust_framework/experiment_runs/deepseek-v4-pro-ohos10-full-0613-1/raw/framework_output",
+        "incremental_compile": "experiment://experiment_runs/deepseek-v4-pro-ohos10-full-0613-1/raw/framework_output",
         "gtest": "deepseek-v4-pro-ohos10-full-0613-1",
-        "unsafe": "/data/home/wangshb/c2-rust_framework/experiment_runs/deepseek-v4-pro-ohos10-full-0613-1"
+        "unsafe": "experiment://experiment_runs/deepseek-v4-pro-ohos10-full-0613-1"
       },
       "artifact_paths": {
-        "incremental_compile_json": "/data/home/wangshb/c2-rust_framework/paper_experiments/results/incremental_compile_deepseek-v4-pro-ohos10-full-0613-1.json",
-        "gtest_summary_json": "/data/home/wangshb/c2-rust_framework/paper_experiments/results/ablation_ohos10_a3_post_agent_gtests/summary.json",
-        "required_unsafe_json": "/data/home/wangshb/c2-rust_framework/paper_experiments/results/required_unsafe_deepseek-v4-pro-ohos10-full-0613-1.json"
+        "incremental_compile_json": "experiment://paper_experiments/results/incremental_compile_deepseek-v4-pro-ohos10-full-0613-1.json",
+        "gtest_summary_json": "experiment://paper_experiments/results/ablation_ohos10_a3_post_agent_gtests/summary.json",
+        "required_unsafe_json": "experiment://paper_experiments/results/required_unsafe_deepseek-v4-pro-ohos10-full-0613-1.json"
       },
       "summary": {
         "project_count": 10,

@@ -1,7 +1,0 @@
-{
-  "generated_at": "2026-01-28T06:53:33",
-  "project": "host__25c1898e1626",
-  "file_group": "src_hdf_driver_loader",
-  "reason": "c2rust_fallback_module_failed_cargo_check",
-  "error_head": "error: unexpected closing delimiter: `}`\n   --> src/__c2r_generated/c2rust_fallback/src_hdf_driver_loader.rs:246:1\n    |\n    |            - this delimiter might not be properly closed...\n    |     - ...as it matches this but it has different indentation\n    | ^ unexpected closing delimiter\nerror: could not compile `host__25c1898e1626` (bin \"host__25c1898e1626\") due to 1 previous error"
-}

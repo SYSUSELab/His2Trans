@@ -18,12 +18,9 @@
 #   --incremental              使用增量式翻译模式（默认开启，论文主线）
 #   --no-incremental           使用传统函数体批量翻译模式
 #   --max-repair N             增量模式下每个函数最大修复次数 (默认: 5)
-#   --rq3-body C0..C6          RQ3.3 函数体消融条件开关（知识通道 + 修复轮数；不指定则保持默认行为）
-#                             C0=N/N/0, C1=N/N/5, C2=P/P/0, C3=P/P/5, C4=O/P/5, C5=P/O/5, C6=O/O/5
-#                             其中 N/P/O=none/predicted/oracle（API_Mapping / Partial-Idiom / max-repair）
-#   --oracle-knowledge-root DIR  Oracle 知识根目录（默认: ./oracle_rust；目录结构: <root>/<project>/*.json）
-#   --oracle-auto-extract true|false
-#                             Oracle 条件下是否允许自动抽取并缓存（复用既有知识抽取代码）
+#   --rq3-body C0..C3          RQ3.3 函数体消融条件开关（知识通道 + 修复轮数；不指定则保持默认行为）
+#                             C0=N/N/0, C1=N/N/5, C2=P/P/0, C3=P/P/5
+#                             其中 N/P=none/predicted（API_Mapping / Partial-Idiom / max-repair）
 #   --llm NAME                 LLM 名称 (默认: qwen3_coder)
 #   --suite ohos|oss|generic   切换项目集合（默认: ohos；generic 是 oss 兼容别名）
 #   --skip PROJECT1,PROJECT2   跳过指定的项目（用逗号分隔）
@@ -145,10 +142,6 @@ RAG_TOPK="${RAG_TOPK:-5}"
 # RQ3.3: 函数体消融（知识通道 + 修复轮数）。不设置则保持当前默认行为不变。
 RQ3_BODY_CONDITION=""
 MAX_REPAIR_EXPLICIT=false
-# Oracle 知识根目录（用于 C4/C5/C6），目录结构约定：<root>/<project>/*.json
-ORACLE_KNOWLEDGE_ROOT="${C2R_ORACLE_KNOWLEDGE_ROOT:-$SCRIPT_DIR/oracle_rust}"
-# Oracle 条件下是否允许自动抽取并缓存（默认关闭；若使用 --rq3-body 且涉及 oracle，则默认开启）
-ORACLE_AUTO_EXTRACT=false
 # RQ3.x: 复用历史 Stage1 产物（依赖分析 + 骨架翻译），避免重复生成骨架
 # - 传入一个 run_dir 根目录（包含 intermediate/），或直接传入 intermediate/ 目录
 REUSE_STAGE1_FROM=""
@@ -214,28 +207,11 @@ while [[ $# -gt 0 ]]; do
             ;;
         --rq3-body|--rq3-body-condition|--ablation-body)
             if [[ -z "${2:-}" ]]; then
-                echo "错误: --rq3-body 需要一个条件参数（C0..C6）" >&2
+                echo "错误: --rq3-body 需要一个条件参数（C0..C3）" >&2
                 exit 2
             fi
             RQ3_BODY_CONDITION="$2"
             shift 2
-            ;;
-        --oracle-knowledge-root|--oracle-root)
-            if [[ -z "${2:-}" ]]; then
-                echo "错误: --oracle-knowledge-root 需要一个目录参数" >&2
-                exit 2
-            fi
-            ORACLE_KNOWLEDGE_ROOT="$2"
-            shift 2
-            ;;
-        --oracle-auto-extract)
-            if [[ "${2:-}" == "true" ]] || [[ "${2:-}" == "false" ]]; then
-                ORACLE_AUTO_EXTRACT="$2"
-                shift 2
-            else
-                echo "错误: --oracle-auto-extract 需要 true|false，但得到了: ${2:-}" >&2
-                exit 2
-            fi
             ;;
         --llm)
             LLM_NAME="$2"
@@ -554,11 +530,8 @@ while [[ $# -gt 0 ]]; do
             echo "  --ohos-rustc PATH          后置 OHOS rustc cheap gate 使用的 rustc 路径"
             echo "  --ohos-rust-target TRIPLE  后置 OHOS rustc cheap gate 使用的 target triple"
             echo "  --max-repair N             增量模式下每个函数最大修复次数 (默认: 5)"
-            echo "  --rq3-body C0..C6          RQ3.3 函数体消融条件（知识通道 + 修复轮数；不指定则保持默认行为）"
-            echo "                             C0=N/N/0, C1=N/N/5, C2=P/P/0, C3=P/P/5, C4=O/P/5, C5=P/O/5, C6=O/O/5"
-            echo "  --oracle-knowledge-root DIR Oracle 知识根目录（默认: ./oracle_rust；目录结构: <root>/<project>/*.json）"
-            echo "  --oracle-auto-extract true|false"
-            echo "                             Oracle 条件下是否允许自动抽取并缓存（默认: false；若使用 --rq3-body 且涉及 oracle，则默认开启）"
+            echo "  --rq3-body C0..C3          RQ3.3 函数体消融条件（知识通道 + 修复轮数；不指定则保持默认行为）"
+            echo "                             C0=N/N/0, C1=N/N/5, C2=P/P/0, C3=P/P/5"
             echo "  --llm NAME                 LLM 名称 (默认: qwen3_coder)"
             echo "  --suite ohos|oss|generic   切换项目集合（默认: ohos；generic 是 oss 兼容别名）"
             echo "                             - ohos: SelfContained/OpenHarmony 模块"
@@ -679,31 +652,11 @@ if [[ -n "${RQ3_BODY_CONDITION:-}" ]]; then
             RQ3_PARTIAL_MODE="predicted"
             RQ3_MAX_REPAIR="5"
             ;;
-        C4)
-            RQ3_API_MODE="oracle"
-            RQ3_PARTIAL_MODE="predicted"
-            RQ3_MAX_REPAIR="5"
-            ;;
-        C5)
-            RQ3_API_MODE="predicted"
-            RQ3_PARTIAL_MODE="oracle"
-            RQ3_MAX_REPAIR="5"
-            ;;
-        C6)
-            RQ3_API_MODE="oracle"
-            RQ3_PARTIAL_MODE="oracle"
-            RQ3_MAX_REPAIR="5"
-            ;;
         *)
-            echo "错误: --rq3-body 仅支持 C0..C6，但得到了: $RQ3_BODY_CONDITION" >&2
+            echo "错误: --rq3-body 仅支持 C0..C3，但得到了: $RQ3_BODY_CONDITION" >&2
             exit 2
             ;;
     esac
-
-    # 若条件涉及 oracle，但用户未显式指定 --oracle-auto-extract，则默认开启自动抽取（复用既有知识抽取代码）
-    if [[ "$ORACLE_AUTO_EXTRACT" == "false" ]] && ([[ "$RQ3_API_MODE" == "oracle" ]] || [[ "$RQ3_PARTIAL_MODE" == "oracle" ]]); then
-        ORACLE_AUTO_EXTRACT=true
-    fi
 
     # 若用户未显式指定 --max-repair，则按条件默认值覆盖；否则保持用户输入不变
     if [[ "$MAX_REPAIR_EXPLICIT" != "true" ]] && [[ -n "${RQ3_MAX_REPAIR:-}" ]]; then
@@ -713,8 +666,6 @@ if [[ -n "${RQ3_BODY_CONDITION:-}" ]]; then
     export C2R_RQ3_BODY_CONDITION="$RQ3_BODY_CONDITION"
     export C2R_RQ3_API_MAPPING_MODE="$RQ3_API_MODE"
     export C2R_RQ3_PARTIAL_IDIOM_MODE="$RQ3_PARTIAL_MODE"
-    export C2R_ORACLE_KNOWLEDGE_ROOT="$ORACLE_KNOWLEDGE_ROOT"
-    export C2R_ORACLE_AUTO_EXTRACT=$([[ "$ORACLE_AUTO_EXTRACT" == "true" ]] && echo 1 || echo 0)
 fi
 
 # ============================================================================

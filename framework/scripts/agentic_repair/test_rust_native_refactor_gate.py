@@ -26,6 +26,7 @@ class TestRustNativeRefactorGate(unittest.TestCase):
             source = root / "source"
             (crate / "src").mkdir(parents=True)
             (source / "include").mkdir(parents=True)
+            (source / "test" / "unittest").mkdir(parents=True)
             (crate / "src" / "lib.rs").write_text(
                 "#[no_mangle]\n"
                 "pub unsafe extern \"C\" fn Exported(p: *mut i32) -> i32 {\n"
@@ -41,6 +42,10 @@ class TestRustNativeRefactorGate(unittest.TestCase):
                 encoding="utf-8",
             )
             (source / "include" / "api.h").write_text("int Exported(int *p);\n", encoding="utf-8")
+            (source / "test" / "unittest" / "abi_test.c").write_text(
+                "int held_out(void) { return InternalCandidate(2); }\n",
+                encoding="utf-8",
+            )
 
             direct_payload = write_rust_native_refactor_task(
                 crate,
@@ -78,6 +83,10 @@ class TestRustNativeRefactorGate(unittest.TestCase):
 
             self.assertEqual(completed.returncode, 0, completed.stderr)
             self.assertEqual(direct_payload["item_count"], 1)
+            for path in (root / "abi.json", root / "cli_abi.json"):
+                inventory = json.loads(path.read_text(encoding="utf-8"))
+                self.assertTrue(all(not fn["evidence"]["c_test_calls"] for fn in inventory["functions"]))
+                self.assertNotIn("abi_test.c", json.dumps(inventory))
             cli_payload = json.loads(completed.stdout)
             self.assertEqual(cli_payload["item_count"], 1)
             review = json.loads((root / "cli_review.json").read_text(encoding="utf-8"))

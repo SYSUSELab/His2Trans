@@ -1,0 +1,16 @@
+{
+  "archive_root": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal",
+  "output_dir": "/tmp/oss8_archive_reproduce",
+  "run_root": "archived_deepseek_v4_pro_oss8_rq2",
+  "projects": [
+    "urlparser",
+    "avl",
+    "ht",
+    "qsort",
+    "buffer",
+    "rgba",
+    "quadtree",
+    "genann"
+  ],
+  "tests_dir": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/tests/source_rq2_tests"
+}

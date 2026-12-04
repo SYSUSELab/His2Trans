@@ -68,7 +68,7 @@ SHARED_CMD = $(CC) -shared -o
 
 .PHONY: all shared static tests clean install
 
-all: shared static tests
+all: shared static
 
 shared: $(CJSON_SHARED) $(UTILS_SHARED)
 

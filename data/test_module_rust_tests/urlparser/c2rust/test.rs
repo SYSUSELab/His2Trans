@@ -27,7 +27,10 @@ fn test_url_is_protocol() {
         assert!(url_is_protocol(http.as_ptr() as *mut _));
         assert!(url_is_protocol(https.as_ptr() as *mut _));
         assert!(url_is_protocol(git.as_ptr() as *mut _));
-        assert!(!url_is_protocol(file.as_ptr() as *mut _));
+        // 上游 URL_SCHEMES 包含 file；使用未列出的协议验证拒绝行为。
+        assert!(url_is_protocol(file.as_ptr() as *mut _));
+        let unknown = CString::new("not-a-url-scheme").unwrap();
+        assert!(!url_is_protocol(unknown.as_ptr() as *mut _));
     }
 }
 
@@ -71,7 +74,7 @@ fn test_url_getters_match_reference() {
 }
 
 #[test]
-fn test_url_parse_non_null() {
+fn test_url_parse_fields_non_null() {
     unsafe {
         let url = CString::new("http://user:pass@subdomain.host.com:8080/p/a/t/h?query=string#hash").unwrap();
         let gh_url = CString::new("git://git@github.com:jwerle/url.h.git").unwrap();
@@ -79,6 +82,28 @@ fn test_url_parse_non_null() {
         let gh_parsed = url_parse(gh_url.as_ptr() as *mut _);
         assert!(!parsed.is_null());
         assert!(!gh_parsed.is_null());
+
+        // 直接读取 C2Rust 公开的结构体字段，与归档运行器的原生类型断言对应。
+        assert_eq!(cstr_to_string((*parsed).href), "http://user:pass@subdomain.host.com:8080/p/a/t/h?query=string#hash");
+        assert_eq!(cstr_to_string((*parsed).auth), "user:pass");
+        assert_eq!(cstr_to_string((*parsed).protocol), "http");
+        assert_eq!(cstr_to_string((*parsed).port), "8080");
+        assert_eq!(cstr_to_string((*parsed).hostname), "subdomain.host.com:8080");
+        assert_eq!(cstr_to_string((*parsed).host), "subdomain.host.com");
+        assert_eq!(cstr_to_string((*parsed).pathname), "/p/a/t/h");
+        assert_eq!(cstr_to_string((*parsed).path), "/p/a/t/h?query=string#hash");
+        assert_eq!(cstr_to_string((*parsed).hash), "#hash");
+        assert_eq!(cstr_to_string((*parsed).search), "?query=string");
+        assert_eq!(cstr_to_string((*parsed).query), "query=string");
+
+        assert_eq!(cstr_to_string((*gh_parsed).href), "git://git@github.com:jwerle/url.h.git");
+        assert_eq!(cstr_to_string((*gh_parsed).protocol), "git");
+        assert_eq!(cstr_to_string((*gh_parsed).host), "github.com");
+        assert_eq!(cstr_to_string((*gh_parsed).auth), "git");
+        assert_eq!(cstr_to_string((*gh_parsed).hostname), "github.com");
+        assert_eq!(cstr_to_string((*gh_parsed).pathname), "jwerle/url.h.git");
+        assert_eq!(cstr_to_string((*gh_parsed).path), "jwerle/url.h.git");
+
         url_free(parsed);
         url_free(gh_parsed);
     }

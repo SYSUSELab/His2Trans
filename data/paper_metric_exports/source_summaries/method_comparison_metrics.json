@@ -59,7 +59,7 @@
               "den": 993,
               "rate": 0.04028197381671702
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_oss8_0613_rq2_100pct_minimal/results/summary.json"
+            "source": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/results/summary.json"
           },
           {
             "project": "avl",
@@ -83,7 +83,7 @@
               "den": 1513,
               "rate": 0.019167217448777262
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_oss8_0613_rq2_100pct_minimal/results/summary.json"
+            "source": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/results/summary.json"
           },
           {
             "project": "ht",
@@ -107,7 +107,7 @@
               "den": 174,
               "rate": 0.005747126436781609
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_oss8_0613_rq2_100pct_minimal/results/summary.json"
+            "source": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/results/summary.json"
           },
           {
             "project": "qsort",
@@ -131,7 +131,7 @@
               "den": 185,
               "rate": 0.016216216216216217
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_oss8_0613_rq2_100pct_minimal/results/summary.json"
+            "source": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/results/summary.json"
           },
           {
             "project": "buffer",
@@ -155,7 +155,7 @@
               "den": 815,
               "rate": 0.051533742331288344
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_oss8_0613_rq2_100pct_minimal/results/summary.json"
+            "source": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/results/summary.json"
           },
           {
             "project": "rgba",
@@ -179,7 +179,7 @@
               "den": 781,
               "rate": 0.011523687580025609
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_oss8_0613_rq2_100pct_minimal/results/summary.json"
+            "source": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/results/summary.json"
           },
           {
             "project": "quadtree",
@@ -203,7 +203,7 @@
               "den": 974,
               "rate": 0.049281314168377825
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_oss8_0613_rq2_100pct_minimal/results/summary.json"
+            "source": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/results/summary.json"
           },
           {
             "project": "genann",
@@ -227,7 +227,7 @@
               "den": 792,
               "rate": 0.041666666666666664
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_oss8_0613_rq2_100pct_minimal/results/summary.json"
+            "source": "data/paper_artifacts/deepseek_v4_pro_oss8_rq2_minimal/results/summary.json"
           }
         ]
       },
@@ -438,6 +438,212 @@
         ]
       },
       {
+        "method": "RustPrint",
+        "dataset": "OSS8",
+        "project_count": 8,
+        "averaging": "mean_of_project_rates",
+        "metrics": {
+          "incremental_compile_rate": 1.0,
+          "test_pass_rate": 0.9375,
+          "raw_unsafe_rate": 0.0,
+          "required_unsafe_rate": 0.0
+        },
+        "projects": [
+          {
+            "project": "urlparser",
+            "incremental": {
+              "num": 24,
+              "den": 24,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 3,
+              "den": 3,
+              "rate": 1.0
+            },
+            "raw_unsafe": {
+              "num": 0,
+              "den": 748,
+              "rate": 0.0
+            },
+            "required_unsafe": {
+              "num": 0,
+              "den": 748,
+              "rate": 0.0
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/oss/urlparser/metrics.json"
+          },
+          {
+            "project": "avl",
+            "incremental": {
+              "num": 23,
+              "den": 23,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 1,
+              "den": 2,
+              "rate": 0.5
+            },
+            "raw_unsafe": {
+              "num": 0,
+              "den": 2136,
+              "rate": 0.0
+            },
+            "required_unsafe": {
+              "num": 0,
+              "den": 2136,
+              "rate": 0.0
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/oss/avl/metrics.json"
+          },
+          {
+            "project": "ht",
+            "incremental": {
+              "num": 4,
+              "den": 4,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 1,
+              "den": 1,
+              "rate": 1.0
+            },
+            "raw_unsafe": {
+              "num": 0,
+              "den": 154,
+              "rate": 0.0
+            },
+            "required_unsafe": {
+              "num": 0,
+              "den": 154,
+              "rate": 0.0
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/oss/ht/metrics.json"
+          },
+          {
+            "project": "qsort",
+            "incremental": {
+              "num": 4,
+              "den": 4,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 6,
+              "den": 6,
+              "rate": 1.0
+            },
+            "raw_unsafe": {
+              "num": 0,
+              "den": 116,
+              "rate": 0.0
+            },
+            "required_unsafe": {
+              "num": 0,
+              "den": 116,
+              "rate": 0.0
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/oss/qsort/metrics.json"
+          },
+          {
+            "project": "buffer",
+            "incremental": {
+              "num": 31,
+              "den": 31,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 14,
+              "den": 14,
+              "rate": 1.0
+            },
+            "raw_unsafe": {
+              "num": 0,
+              "den": 524,
+              "rate": 0.0
+            },
+            "required_unsafe": {
+              "num": 0,
+              "den": 524,
+              "rate": 0.0
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/oss/buffer/metrics.json"
+          },
+          {
+            "project": "rgba",
+            "incremental": {
+              "num": 37,
+              "den": 37,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 10,
+              "den": 10,
+              "rate": 1.0
+            },
+            "raw_unsafe": {
+              "num": 0,
+              "den": 1099,
+              "rate": 0.0
+            },
+            "required_unsafe": {
+              "num": 0,
+              "den": 1099,
+              "rate": 0.0
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/oss/rgba/metrics.json"
+          },
+          {
+            "project": "quadtree",
+            "incremental": {
+              "num": 25,
+              "den": 25,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 4,
+              "den": 4,
+              "rate": 1.0
+            },
+            "raw_unsafe": {
+              "num": 0,
+              "den": 597,
+              "rate": 0.0
+            },
+            "required_unsafe": {
+              "num": 0,
+              "den": 597,
+              "rate": 0.0
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/oss/quadtree/metrics.json"
+          },
+          {
+            "project": "genann",
+            "incremental": {
+              "num": 25,
+              "den": 25,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 12,
+              "den": 12,
+              "rate": 1.0
+            },
+            "raw_unsafe": {
+              "num": 0,
+              "den": 868,
+              "rate": 0.0
+            },
+            "required_unsafe": {
+              "num": 0,
+              "den": 868,
+              "rate": 0.0
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/oss/genann/metrics.json"
+          }
+        ]
+      },
+      {
         "method": "C2Rust",
         "dataset": "OSS8",
         "project_count": 8,
@@ -457,8 +663,8 @@
               "rate": 1.0
             },
             "tests": {
-              "num": 2,
-              "den": 2,
+              "num": 3,
+              "den": 3,
               "rate": 1.0
             },
             "raw_unsafe": {
@@ -471,7 +677,8 @@
               "den": 1840,
               "rate": 0.23369565217391305
             },
-            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=/data/home/wangshb/c2-rust_framework/ComparisonMethod/test_module/rust_tests/urlparser/c2rust; incremental=rust_result"
+            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=experiment://ComparisonMethod/test_module/rust_tests/urlparser/c2rust; incremental=rust_result",
+            "test_source": "data/source_rq2_tests/c2rust_analysis.json"
           },
           {
             "project": "avl",
@@ -481,8 +688,8 @@
               "rate": 1.0
             },
             "tests": {
-              "num": 12,
-              "den": 12,
+              "num": 2,
+              "den": 2,
               "rate": 1.0
             },
             "raw_unsafe": {
@@ -495,7 +702,8 @@
               "den": 1127,
               "rate": 0.2883762200532387
             },
-            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=/data/home/wangshb/c2-rust_framework/ComparisonMethod/test_module/rust_tests/avl/c2rust; incremental=rust_result"
+            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=experiment://ComparisonMethod/test_module/rust_tests/avl/c2rust; incremental=rust_result",
+            "test_source": "data/source_rq2_tests/c2rust_analysis.json"
           },
           {
             "project": "ht",
@@ -519,7 +727,8 @@
               "den": 79,
               "rate": 0.20253164556962025
             },
-            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=/data/home/wangshb/c2-rust_framework/ComparisonMethod/test_module/rust_tests/ht/c2rust; incremental=rust_result"
+            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=experiment://ComparisonMethod/test_module/rust_tests/ht/c2rust; incremental=rust_result",
+            "test_source": "data/source_rq2_tests/c2rust_analysis.json"
           },
           {
             "project": "qsort",
@@ -529,8 +738,8 @@
               "rate": 1.0
             },
             "tests": {
-              "num": 9,
-              "den": 9,
+              "num": 6,
+              "den": 6,
               "rate": 1.0
             },
             "raw_unsafe": {
@@ -543,7 +752,8 @@
               "den": 150,
               "rate": 0.16
             },
-            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=/data/home/wangshb/c2-rust_framework/ComparisonMethod/test_module/rust_tests/qsort/c2rust; incremental=rust_result"
+            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=experiment://ComparisonMethod/test_module/rust_tests/qsort/c2rust; incremental=rust_result",
+            "test_source": "data/source_rq2_tests/c2rust_analysis.json"
           },
           {
             "project": "buffer",
@@ -553,8 +763,8 @@
               "rate": 1.0
             },
             "tests": {
-              "num": 10,
-              "den": 10,
+              "num": 14,
+              "den": 14,
               "rate": 1.0
             },
             "raw_unsafe": {
@@ -567,7 +777,8 @@
               "den": 545,
               "rate": 0.24770642201834864
             },
-            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=/data/home/wangshb/c2-rust_framework/ComparisonMethod/test_module/rust_tests/buffer/c2rust; incremental=rust_result"
+            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=experiment://ComparisonMethod/test_module/rust_tests/buffer/c2rust; incremental=rust_result",
+            "test_source": "data/source_rq2_tests/c2rust_analysis.json"
           },
           {
             "project": "rgba",
@@ -577,8 +788,8 @@
               "rate": 1.0
             },
             "tests": {
-              "num": 1,
-              "den": 1,
+              "num": 10,
+              "den": 10,
               "rate": 1.0
             },
             "raw_unsafe": {
@@ -591,7 +802,8 @@
               "den": 1525,
               "rate": 0.0013114754098360656
             },
-            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=/data/home/wangshb/c2-rust_framework/ComparisonMethod/test_module/rust_tests/rgba/c2rust; incremental=rust_result"
+            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=experiment://ComparisonMethod/test_module/rust_tests/rgba/c2rust; incremental=rust_result",
+            "test_source": "data/source_rq2_tests/c2rust_analysis.json"
           },
           {
             "project": "quadtree",
@@ -601,8 +813,8 @@
               "rate": 1.0
             },
             "tests": {
-              "num": 2,
-              "den": 2,
+              "num": 4,
+              "den": 4,
               "rate": 1.0
             },
             "raw_unsafe": {
@@ -615,7 +827,8 @@
               "den": 554,
               "rate": 0.2833935018050541
             },
-            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=/data/home/wangshb/c2-rust_framework/ComparisonMethod/test_module/rust_tests/quadtree/c2rust; incremental=rust_result"
+            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=experiment://ComparisonMethod/test_module/rust_tests/quadtree/c2rust; incremental=rust_result",
+            "test_source": "data/source_rq2_tests/c2rust_analysis.json"
           },
           {
             "project": "genann",
@@ -625,8 +838,8 @@
               "rate": 1.0
             },
             "tests": {
-              "num": 2,
-              "den": 2,
+              "num": 12,
+              "den": 12,
               "rate": 1.0
             },
             "raw_unsafe": {
@@ -639,7 +852,8 @@
               "den": 694,
               "rate": 0.3069164265129683
             },
-            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=/data/home/wangshb/c2-rust_framework/ComparisonMethod/test_module/rust_tests/genann/c2rust; incremental=rust_result"
+            "source": "paper_experiments/final_paper_results/method_comparison_recomputed_new/raw/c2rust_rq2_compilation_analysis.json; rust_output=experiment://ComparisonMethod/test_module/rust_tests/genann/c2rust; incremental=rust_result",
+            "test_source": "data/source_rq2_tests/c2rust_analysis.json"
           }
         ]
       },
@@ -712,7 +926,7 @@
             },
             "tests": {
               "num": 0,
-              "den": 3,
+              "den": 1,
               "rate": 0.0
             },
             "raw_unsafe": {
@@ -918,7 +1132,7 @@
             },
             "tests": {
               "num": 0,
-              "den": 3,
+              "den": 1,
               "rate": 0.0
             },
             "raw_unsafe": {
@@ -1124,7 +1338,7 @@
             },
             "tests": {
               "num": 0,
-              "den": 3,
+              "den": 1,
               "rate": 0.0
             },
             "raw_unsafe": {
@@ -1297,7 +1511,7 @@
               "den": 7506,
               "rate": 0.11284305888622435
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
+            "source": "experiment://paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
           },
           {
             "project": "appverify_lite__e5ebe91a98b9",
@@ -1321,7 +1535,7 @@
               "den": 11223,
               "rate": 0.08143990020493629
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
+            "source": "experiment://paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
           },
           {
             "project": "manager__c248934e0221",
@@ -1345,7 +1559,7 @@
               "den": 6604,
               "rate": 0.1377952755905512
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
+            "source": "experiment://paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
           },
           {
             "project": "shared__541f4e547bdb",
@@ -1369,7 +1583,7 @@
               "den": 3018,
               "rate": 0.07190192180251823
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
+            "source": "experiment://paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
           },
           {
             "project": "posix__1b7f59c68bbc",
@@ -1393,7 +1607,7 @@
               "den": 2067,
               "rate": 0.0938558297048863
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
+            "source": "experiment://paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
           },
           {
             "project": "common__89d5ecaafdff",
@@ -1417,7 +1631,7 @@
               "den": 11963,
               "rate": 0.06729081334113517
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
+            "source": "experiment://paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
           },
           {
             "project": "core__ef5242b7ab08",
@@ -1441,7 +1655,7 @@
               "den": 9979,
               "rate": 0.07435614791061229
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
+            "source": "experiment://paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
           },
           {
             "project": "shared__12e38ea922f7",
@@ -1465,7 +1679,7 @@
               "den": 1891,
               "rate": 0.047593865679534636
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
+            "source": "experiment://paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
           },
           {
             "project": "osal__0bc4f21396ad",
@@ -1489,7 +1703,7 @@
               "den": 1074,
               "rate": 0.09124767225325885
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
+            "source": "experiment://paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
           },
           {
             "project": "sapm__193cdeb43a97",
@@ -1513,7 +1727,7 @@
               "den": 9352,
               "rate": 0.0695038494439692
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
+            "source": "experiment://paper_experiments/final_paper_results/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/results/ohos_metrics_deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2.json"
           }
         ]
       },
@@ -1551,7 +1765,7 @@
               "den": 4752,
               "rate": 0.17781986531986532
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
+            "source": "experiment://paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
           },
           {
             "project": "appverify_lite__e5ebe91a98b9",
@@ -1575,7 +1789,7 @@
               "den": 3593,
               "rate": 0.024213748956303925
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
+            "source": "experiment://paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
           },
           {
             "project": "manager__c248934e0221",
@@ -1599,7 +1813,7 @@
               "den": 2823,
               "rate": 0.1409847679773291
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
+            "source": "experiment://paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
           },
           {
             "project": "shared__541f4e547bdb",
@@ -1623,7 +1837,7 @@
               "den": 3078,
               "rate": 0.17024041585445093
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
+            "source": "experiment://paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
           },
           {
             "project": "posix__1b7f59c68bbc",
@@ -1647,7 +1861,7 @@
               "den": 1650,
               "rate": 0.1393939393939394
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
+            "source": "experiment://paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
           },
           {
             "project": "common__89d5ecaafdff",
@@ -1671,7 +1885,7 @@
               "den": 4678,
               "rate": 0.1417272338606242
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
+            "source": "experiment://paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
           },
           {
             "project": "core__ef5242b7ab08",
@@ -1695,7 +1909,7 @@
               "den": 4750,
               "rate": 0.16252631578947369
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
+            "source": "experiment://paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
           },
           {
             "project": "shared__12e38ea922f7",
@@ -1719,7 +1933,7 @@
               "den": 1383,
               "rate": 0.17136659436008678
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
+            "source": "experiment://paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
           },
           {
             "project": "osal__0bc4f21396ad",
@@ -1743,7 +1957,7 @@
               "den": 2208,
               "rate": 0.14855072463768115
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
+            "source": "experiment://paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
           },
           {
             "project": "sapm__193cdeb43a97",
@@ -1767,7 +1981,271 @@
               "den": 3719,
               "rate": 0.12315138478085506
             },
-            "source": "/data/home/wangshb/c2-rust_framework/paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
+            "source": "experiment://paper_experiments/final_paper_results/claude_code_only_native_ccswitch_deepseek_ohos10_translation_outputs_and_metrics_20260614/results/metrics/summary.json"
+          }
+        ]
+      },
+      {
+        "method": "RustPrint",
+        "dataset": "OHOS10",
+        "project_count": 10,
+        "averaging": "mean_of_project_rates",
+        "metrics": {
+          "incremental_compile_rate": 0.8,
+          "test_pass_rate": 0.4025,
+          "raw_unsafe_rate": 0.061874582582123396,
+          "required_unsafe_rate": 0.03120360283155664
+        },
+        "projects": [
+          {
+            "project": "host__25c1898e1626",
+            "incremental": {
+              "num": 9,
+              "den": 9,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 0,
+              "den": 8,
+              "rate": 0.0
+            },
+            "raw_unsafe": {
+              "num": 26,
+              "den": 476,
+              "rate": 0.0546218487394958
+            },
+            "required_unsafe": {
+              "num": 14,
+              "den": 476,
+              "rate": 0.029411764705882353
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/ohos/host__25c1898e1626/standalone_metrics.json",
+            "unsafe_crate": "experiment://tosem_revision_20261127/rustprint_runs/ohos/host__25c1898e1626/ohos_eval_run/host__25c1898e1626/output"
+          },
+          {
+            "project": "appverify_lite__e5ebe91a98b9",
+            "incremental": {
+              "num": 140,
+              "den": 140,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 5,
+              "den": 8,
+              "rate": 0.625
+            },
+            "raw_unsafe": {
+              "num": 19,
+              "den": 3035,
+              "rate": 0.006260296540362438
+            },
+            "required_unsafe": {
+              "num": 5,
+              "den": 3035,
+              "rate": 0.0016474464579901153
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/ohos/appverify_lite__e5ebe91a98b9/standalone_metrics.json",
+            "unsafe_crate": "experiment://tosem_revision_20261127/rustprint_runs/ohos/appverify_lite__e5ebe91a98b9/ohos_eval_run/appverify_lite__e5ebe91a98b9/output"
+          },
+          {
+            "project": "manager__c248934e0221",
+            "incremental": {
+              "num": 0,
+              "den": 0,
+              "rate": 0.0
+            },
+            "tests": {
+              "num": 0,
+              "den": 0,
+              "rate": 0.0
+            },
+            "raw_unsafe": {
+              "num": 0,
+              "den": 0,
+              "rate": 0.0
+            },
+            "required_unsafe": {
+              "num": 0,
+              "den": 0,
+              "rate": 0.0
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/ohos/manager__c248934e0221/standalone_metrics.json",
+            "status": "no_crate"
+          },
+          {
+            "project": "shared__541f4e547bdb",
+            "incremental": {
+              "num": 34,
+              "den": 34,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 0,
+              "den": 5,
+              "rate": 0.0
+            },
+            "raw_unsafe": {
+              "num": 70,
+              "den": 1348,
+              "rate": 0.05192878338278932
+            },
+            "required_unsafe": {
+              "num": 55,
+              "den": 1348,
+              "rate": 0.04080118694362018
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/ohos/shared__541f4e547bdb/standalone_metrics.json",
+            "unsafe_crate": "experiment://tosem_revision_20261127/rustprint_runs/ohos/shared__541f4e547bdb/ohos_eval_run/shared__541f4e547bdb/output"
+          },
+          {
+            "project": "posix__1b7f59c68bbc",
+            "incremental": {
+              "num": 74,
+              "den": 74,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 0,
+              "den": 141,
+              "rate": 0.0
+            },
+            "raw_unsafe": {
+              "num": 115,
+              "den": 1831,
+              "rate": 0.06280720917531403
+            },
+            "required_unsafe": {
+              "num": 71,
+              "den": 1831,
+              "rate": 0.038776624795193886
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/ohos/posix__1b7f59c68bbc/standalone_metrics.json",
+            "unsafe_crate": "experiment://tosem_revision_20261127/rustprint_runs/ohos/posix__1b7f59c68bbc/ohos_eval_run/posix__1b7f59c68bbc/output"
+          },
+          {
+            "project": "common__89d5ecaafdff",
+            "incremental": {
+              "num": 0,
+              "den": 0,
+              "rate": 0.0
+            },
+            "tests": {
+              "num": 0,
+              "den": 0,
+              "rate": 0.0
+            },
+            "raw_unsafe": {
+              "num": 0,
+              "den": 0,
+              "rate": 0.0
+            },
+            "required_unsafe": {
+              "num": 0,
+              "den": 0,
+              "rate": 0.0
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/ohos/common__89d5ecaafdff/standalone_metrics.json",
+            "status": "no_crate"
+          },
+          {
+            "project": "core__ef5242b7ab08",
+            "incremental": {
+              "num": 76,
+              "den": 76,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 30,
+              "den": 30,
+              "rate": 1.0
+            },
+            "raw_unsafe": {
+              "num": 1047,
+              "den": 3001,
+              "rate": 0.3488837054315228
+            },
+            "required_unsafe": {
+              "num": 371,
+              "den": 3001,
+              "rate": 0.12362545818060647
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/ohos/core__ef5242b7ab08/standalone_metrics.json",
+            "unsafe_crate": "experiment://tosem_revision_20261127/rustprint_runs/ohos/core__ef5242b7ab08/ohos_eval_run/core__ef5242b7ab08/output"
+          },
+          {
+            "project": "shared__12e38ea922f7",
+            "incremental": {
+              "num": 44,
+              "den": 44,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 6,
+              "den": 15,
+              "rate": 0.4
+            },
+            "raw_unsafe": {
+              "num": 26,
+              "den": 711,
+              "rate": 0.03656821378340366
+            },
+            "required_unsafe": {
+              "num": 26,
+              "den": 711,
+              "rate": 0.03656821378340366
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/ohos/shared__12e38ea922f7/standalone_metrics.json",
+            "unsafe_crate": "experiment://tosem_revision_20261127/rustprint_runs/ohos/shared__12e38ea922f7/ohos_eval_run/shared__12e38ea922f7/output"
+          },
+          {
+            "project": "osal__0bc4f21396ad",
+            "incremental": {
+              "num": 26,
+              "den": 26,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 4,
+              "den": 4,
+              "rate": 1.0
+            },
+            "raw_unsafe": {
+              "num": 23,
+              "den": 605,
+              "rate": 0.03801652892561983
+            },
+            "required_unsafe": {
+              "num": 17,
+              "den": 605,
+              "rate": 0.02809917355371901
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/ohos/osal__0bc4f21396ad/standalone_metrics.json",
+            "unsafe_crate": "experiment://tosem_revision_20261127/rustprint_runs/ohos/osal__0bc4f21396ad/ohos_eval_run/osal__0bc4f21396ad/output"
+          },
+          {
+            "project": "sapm__193cdeb43a97",
+            "incremental": {
+              "num": 90,
+              "den": 90,
+              "rate": 1.0
+            },
+            "tests": {
+              "num": 8,
+              "den": 8,
+              "rate": 1.0
+            },
+            "raw_unsafe": {
+              "num": 45,
+              "den": 2289,
+              "rate": 0.019659239842726082
+            },
+            "required_unsafe": {
+              "num": 30,
+              "den": 2289,
+              "rate": 0.01310615989515072
+            },
+            "source": "experiment://tosem_revision_20261127/rustprint_runs/ohos/sapm__193cdeb43a97/standalone_metrics.json",
+            "unsafe_crate": "experiment://tosem_revision_20261127/rustprint_runs/ohos/sapm__193cdeb43a97/ohos_eval_run/sapm__193cdeb43a97/output"
           }
         ]
       },

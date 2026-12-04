@@ -1,8 +1,0 @@
-函数: src_app_verify_hal_1
-尝试次数: 5/5
-============================================================
-error[E0599]: no method named `as_ptr` found for type `i32` in the current scope
-   --> src/src_app_verify.rs:216:55
-    |
-    |                                                       ^^^^^^ method not found in `i32`
-error: could not compile `appverify_lite__e5ebe91a98b9` (bin "appverify_lite__e5ebe91a98b9") due to 1 previous error; 5 warnings emitted

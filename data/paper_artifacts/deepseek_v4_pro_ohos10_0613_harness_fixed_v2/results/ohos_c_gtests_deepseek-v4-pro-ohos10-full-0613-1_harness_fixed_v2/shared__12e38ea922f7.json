@@ -274,12 +274,6 @@
   },
   "staticlib": "/tmp/paper_ohos_c_gtest_shared__12e38ea922f7_7jv0rd2m/build/crate/target/release/libshared__12e38ea922f7.a",
   "staticlib_symbol_count": 343,
-  "test_symbols_from_rust_staticlib": [
-    "DeviceAttributeDeserialize",
-    "DeviceAttributeSerialize",
-    "DeviceSerializedAttributeRelease"
-  ],
-  "rust_symbols_covered": true,
   "securec_build": [
     {
       "cmd": [

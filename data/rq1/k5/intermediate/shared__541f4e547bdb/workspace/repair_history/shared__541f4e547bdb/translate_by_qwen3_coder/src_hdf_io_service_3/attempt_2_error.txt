@@ -1,9 +1,0 @@
-函数: src_hdf_io_service_3
-尝试次数: 2/5
-============================================================
-error[E0609]: no field `is_null` on type `unsafe extern "C" fn(..., u32) -> ... {HdfIoServiceAdapterPublish}`
-  --> src/src_hdf_io_service.rs:27:41
-   |
-   |                                         ^^^^^^^ unknown field
-   |
-error: could not compile `shared__541f4e547bdb` (bin "shared__541f4e547bdb") due to 1 previous error

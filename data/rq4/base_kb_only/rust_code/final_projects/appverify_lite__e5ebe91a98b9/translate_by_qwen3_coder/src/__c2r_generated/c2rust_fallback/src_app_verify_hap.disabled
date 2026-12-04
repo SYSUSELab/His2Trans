@@ -1,7 +1,0 @@
-{
-  "generated_at": "2026-01-21T14:34:04",
-  "project": "appverify_lite__e5ebe91a98b9",
-  "file_group": "src_app_verify_hap",
-  "reason": "c2rust_fallback_module_failed_cargo_check",
-  "error_head": "error[E0599]: no method named `as_ptr` found for type `i32` in the current scope\n   --> src/src_app_verify.rs:216:55\n    |\n    |                                                       ^^^^^^ method not found in `i32`\nerror[E0793]: reference to field of packed struct is unaligned\n    --> src/__c2r_generated/c2rust_fallback/src_app_verify_hap.rs:1334:9\n     |\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     |\n     = help: copy the field contents to a local variable, or replace the reference with a raw pointer and use `read_unaligned`/`write_unaligned` (loads and stores via `*p` must be properly aligned even when using raw pointers)\nerror: could not compile `appverify_lite__e5ebe91a98b9` (bin \"appverify_lite__e5ebe91a98b9\") due to 2 previous errors; 4 warnings emitted"
-}

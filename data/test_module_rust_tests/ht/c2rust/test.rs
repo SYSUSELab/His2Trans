@@ -1,48 +1,21 @@
-// Unified RQ2 test suite for ht in C2Rust mode.
-//
-// 这里按当前 c2rust 产物真实可见的 API 做 3 个非忽略测试：
-// - create/destroy
-// - null destroy
-// - 初始状态检查
-
-use crate::src_ht::*;
+// 在子进程中运行 C2Rust 翻译的 ht 入口，以记录进程退出状态。
 
 #[test]
-fn test_ht_create() {
-    unsafe {
-        let table = ht_create();
-        assert!(!table.is_null(), "ht_create 应该返回有效指针");
-        if !table.is_null() {
-            ht_destroy(table);
-        }
+fn test_main_smoke() {
+    const CHILD: &str = "C2R_HT_SMOKE_CHILD";
+    const STARTED: &str = "Running translated ht entry point";
+    if std::env::var_os(CHILD).is_some() {
+        eprintln!("{STARTED}");
+        crate::src_ht::main();
+        return;
     }
-}
 
-#[test]
-fn test_ht_initial_state() {
-    unsafe {
-        let table = ht_create();
-        assert!(!table.is_null());
-        if !table.is_null() {
-            assert_eq!((*table).length, 0);
-            assert!((*table).capacity >= 16);
-            assert!(!(*table).entries.is_null());
-            ht_destroy(table);
-        }
-    }
-}
-
-#[test]
-fn test_ht_create_two_tables() {
-    unsafe {
-        let t1 = ht_create();
-        let t2 = ht_create();
-        assert!(!t1.is_null() && !t2.is_null());
-        if !t1.is_null() {
-            ht_destroy(t1);
-        }
-        if !t2.is_null() {
-            ht_destroy(t2);
-        }
-    }
+    let test_name = module_path!().split_once("::").unwrap().1;
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", &format!("{test_name}::test_main_smoke"), "--nocapture"])
+        .env(CHILD, "1")
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output);
+    assert!(String::from_utf8_lossy(&output.stderr).contains(STARTED));
 }

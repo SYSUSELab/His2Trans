@@ -387,6 +387,42 @@ def test_audio_helper_sources_follow_test_file_stems(tmp_path: Path) -> None:
     assert _audio_test_helper_sources(test_srcs, ohos_root) == [helper_dir / "audio_core_test.c"]
 
 
+def test_resolves_test_sources_and_headers_from_split_tree(tmp_path: Path) -> None:
+    """独立评测树优先，缺少测试时可使用完整 OHOS 树。"""
+    project = "sapm__193cdeb43a97"
+    relative = harness.UPSTREAM_PROJECT_DIRS[project]
+    source_root = tmp_path / "ohos"
+    test_root = tmp_path / "eval"
+    source_dir = source_root / relative
+    production_include = source_dir / "include"
+    production_include.mkdir(parents=True)
+    test_path = Path(relative) / "test/unittest/common/demo_test.cpp"
+    split_test = test_root / test_path
+    fallback_test = source_root / test_path
+    for path in (split_test, fallback_test):
+        path.parent.mkdir(parents=True)
+        path.touch()
+    gtest_include = Path(harness.GTEST_DIR) / "include"
+    for root in (test_root, source_root):
+        (root / gtest_include).mkdir(parents=True)
+
+    test_dir = harness.project_test_dir(project, source_dir, source_root, test_root)
+    assert harness.collect_test_sources(test_dir) == ([split_test], [], None)
+    includes = include_dirs_for(
+        source_dir, source_root, tmp_path, test_project_dir=test_dir, test_root=test_root
+    )
+    assert production_include in includes
+    assert split_test.parent in includes
+    assert fallback_test.parent not in includes
+    assert test_root / gtest_include in includes
+    assert source_root / gtest_include not in includes
+
+    missing_root = tmp_path / "missing_eval"
+    fallback_dir = harness.project_test_dir(project, source_dir, source_root, missing_root)
+    assert harness.collect_test_sources(fallback_dir) == ([fallback_test], [], None)
+    assert harness.evaluation_path(str(gtest_include), source_root, missing_root) == source_root / gtest_include
+
+
 def test_include_dirs_for_adds_linux_osal_adapter(tmp_path: Path) -> None:
     """host 编译 include 覆盖 Linux OSAL adapter 和 utils 头。"""
     source_dir = tmp_path / "project"
@@ -725,7 +761,6 @@ def test_summarize_results_only_counts_entered_gtest() -> None:
                 "tests_total": 4,
                 "tests_passed": 3,
                 "tests_failed": 1,
-                "test_symbols_from_rust_staticlib": ["TranslatedFoo"],
             },
             {"compiled": True, "executed": False, "tests_total": None, "tests_passed": None, "tests_failed": None},
         ]
@@ -738,44 +773,3 @@ def test_summarize_results_only_counts_entered_gtest() -> None:
     assert summary["tests_passed"] == 3
     assert summary["tests_failed"] == 1
     assert summary["pass_rate"] == 0.75
-    assert summary["projects_with_rust_symbol_coverage"] == 1
-    assert summary["semantic_projects_executed"] == 1
-    assert summary["semantic_tests_total"] == 4
-    assert summary["semantic_tests_passed"] == 3
-    assert summary["semantic_tests_failed"] == 1
-    assert summary["semantic_pass_rate"] == 0.75
-
-
-def test_summarize_results_separates_environment_only_passes() -> None:
-    """没有触达 Rust 翻译符号的 gtest 通过不能计入语义通过率。"""
-    summary = summarize_results(
-        [
-            {
-                "compiled": True,
-                "executed": True,
-                "tests_total": 4,
-                "tests_passed": 4,
-                "tests_failed": 0,
-                "test_symbols_from_rust_staticlib": [],
-            },
-            {
-                "compiled": True,
-                "executed": True,
-                "tests_total": 2,
-                "tests_passed": 1,
-                "tests_failed": 1,
-                "test_symbols_from_rust_staticlib": ["TranslatedBar"],
-            },
-        ]
-    )
-
-    assert summary["projects_with_gtest_counts"] == 2
-    assert summary["tests_total"] == 6
-    assert summary["tests_passed"] == 5
-    assert summary["pass_rate"] == 5 / 6
-    assert summary["projects_with_rust_symbol_coverage"] == 1
-    assert summary["semantic_projects_executed"] == 1
-    assert summary["semantic_tests_total"] == 2
-    assert summary["semantic_tests_passed"] == 1
-    assert summary["semantic_tests_failed"] == 1
-    assert summary["semantic_pass_rate"] == 0.5

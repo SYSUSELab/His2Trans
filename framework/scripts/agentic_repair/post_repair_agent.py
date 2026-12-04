@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Post-generation repair and semantic-audit loop for translated Rust crates."""
+# 构建翻译后 Rust 项目的证据上下文，并执行修复及语义审查。
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from scripts.agentic_repair.evidence_paths import is_test_or_example_path  # noqa: E402
 from scripts.agentic_repair.openai_action_runner import OpenAIActionRunner  # noqa: E402
 from scripts.agentic_repair.rust_native_refactor_gate import (  # noqa: E402
     rust_native_refactor_satisfied,
@@ -46,13 +47,7 @@ DEFAULT_OHOS_RUSTC = (
     / "bin"
     / "rustc"
 )
-DEFAULT_OHOS_ROOT = (
-    REPO_ROOT
-    / "SelfContained"
-    / "ohos_full"
-    / "OpenHarmony-v5.0.1-Release"
-    / "OpenHarmony"
-)
+DEFAULT_OHOS_ROOT = REPO_ROOT.parent / "data" / "ohos" / "ohos_root_min"
 
 # 后置 repair 的 clippy gate 默认停用；论文后分析脚本仍可单独运行 clippy 指标。
 CLIPPY_GATE_ENABLED = False
@@ -345,19 +340,8 @@ def _normalized_source_file_text(value: Any) -> str:
         return text
 
 
-def _path_looks_like_test_or_example(path: Path) -> bool:
-    """判断源码路径是否更像测试、示例或 benchmark 用法。"""
-    parts = {part.lower() for part in path.parts}
-    if parts & {"test", "tests", "unittest", "unittests", "example", "examples", "sample", "samples", "benchmark", "benchmarks"}:
-        return True
-    name = path.name.lower()
-    return any(token in name for token in ("test", "unittest", "example", "sample", "bench"))
-
-
 def _source_evidence_bucket(path: Path) -> str:
-    """按源码角色分桶，优先区分测试/示例用法。"""
-    if _path_looks_like_test_or_example(path):
-        return "test_or_example_usage"
+    """区分生产源码与头文件证据。"""
     if path.suffix.lower() in SOURCE_HEADER_SUFFIXES:
         return "public_headers"
     return "production_sources"
@@ -374,6 +358,8 @@ def _source_search_roots(source_project_root: str, copied_c_source: str) -> list
         if not path.is_dir():
             continue
         resolved = path.resolve()
+        if is_test_or_example_path(path) or is_test_or_example_path(resolved):
+            continue
         key = str(resolved)
         if key in seen:
             continue
@@ -394,18 +380,25 @@ def _relative_to_source_roots(path: Path, search_roots: list[Path]) -> str:
 
 
 def _scan_source_root_files(search_roots: list[Path]) -> tuple[list[Path], bool]:
-    """轻量扫描源码根，跳过构建目录并限制最大文件数。"""
+    """扫描生产源码，跳过构建、测试和示例路径并限制文件数。"""
     files: list[Path] = []
     seen: set[str] = set()
-    truncated = False
     for root in search_roots:
+        if is_test_or_example_path(root) or is_test_or_example_path(root.resolve()):
+            continue
         for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = sorted(name for name in dirnames if name not in SOURCE_SCAN_SKIP_DIRS)
+            directory = Path(dirpath)
+            dirnames[:] = sorted(
+                name for name in dirnames
+                if name not in SOURCE_SCAN_SKIP_DIRS and not is_test_or_example_path(directory / name)
+            )
             for filename in sorted(filenames):
-                path = Path(dirpath) / filename
-                if path.suffix.lower() not in SOURCE_EVIDENCE_SUFFIXES:
+                path = directory / filename
+                if path.suffix.lower() not in SOURCE_EVIDENCE_SUFFIXES or is_test_or_example_path(path):
                     continue
                 resolved = path.resolve()
+                if is_test_or_example_path(resolved):
+                    continue
                 key = str(resolved)
                 if key in seen:
                     continue
@@ -413,7 +406,7 @@ def _scan_source_root_files(search_roots: list[Path]) -> tuple[list[Path], bool]
                 files.append(resolved)
                 if len(files) >= SOURCE_EVIDENCE_SCAN_LIMIT:
                     return files, True
-    return files, truncated
+    return files, False
 
 
 def _source_index_keys(path: Path, search_roots: list[Path]) -> set[str]:
@@ -468,6 +461,11 @@ def _manifest_source_entries(functions_manifest: str) -> list[dict[str, Any]]:
         func_source = re.sub(r"_\d+$", "", func_file) if func_file else ""
         if func_source and func_source not in source_keys:
             source_keys.append(func_source)
+        if any(
+            is_test_or_example_path(Path(candidate))
+            for key in source_keys for candidate in _candidate_source_keys(key)
+        ):
+            continue
         for source_key in source_keys:
             if not source_key:
                 continue
@@ -520,12 +518,12 @@ def _resolve_source_evidence_path(source_key: str, search_roots: list[Path], sou
     """把 manifest 源码键解析为真实源码文件路径。"""
     for candidate in _candidate_source_keys(source_key):
         path = Path(candidate).expanduser()
-        if path.is_absolute() and path.is_file():
-            return path.resolve()
-        for root in search_roots:
-            direct = root / candidate
-            if direct.is_file():
-                return direct.resolve()
+        paths = [path] if path.is_absolute() else [root / candidate for root in search_roots]
+        for direct in paths:
+            if direct.is_file() and not is_test_or_example_path(direct):
+                resolved = direct.resolve()
+                if not is_test_or_example_path(resolved):
+                    return resolved
         indexed = _pick_source_path(source_index.get(candidate, []))
         if indexed is not None:
             return indexed
@@ -576,7 +574,6 @@ def _build_resolved_source_evidence(source_project_root: str, copied_c_source: s
     buckets: dict[str, list[dict[str, Any]]] = {
         "production_sources": [],
         "public_headers": [],
-        "test_or_example_usage": [],
     }
     seen: set[str] = set()
     unresolved_sources: list[dict[str, Any]] = []
@@ -619,7 +616,6 @@ def _build_resolved_source_evidence(source_project_root: str, copied_c_source: s
         "search_roots": [str(root) for root in search_roots],
         "production_sources": buckets["production_sources"],
         "public_headers": buckets["public_headers"],
-        "test_or_example_usage": buckets["test_or_example_usage"],
         "unresolved_sources": unresolved_sources,
         "counts": {
             "search_root_count": len(search_roots),
@@ -627,7 +623,6 @@ def _build_resolved_source_evidence(source_project_root: str, copied_c_source: s
             "manifest_source_entry_count": len(manifest_entries),
             "production_sources": len(buckets["production_sources"]),
             "public_headers": len(buckets["public_headers"]),
-            "test_or_example_usage": len(buckets["test_or_example_usage"]),
             "unresolved_sources": len(unresolved_sources),
             "scan_truncated": scan_truncated,
         },
@@ -2151,7 +2146,7 @@ def _source_evidence_review_seed_cards(context: dict[str, Any]) -> list[dict[str
     info = context.get("information_paths") if isinstance(context.get("information_paths"), dict) else {}
     evidence = info.get("resolved_source_evidence") if isinstance(info.get("resolved_source_evidence"), dict) else {}
     cards: list[dict[str, Any]] = []
-    for field in ("production_sources", "public_headers", "test_or_example_usage", "unresolved_sources"):
+    for field in ("production_sources", "public_headers", "unresolved_sources"):
         values = evidence.get(field)
         if not isinstance(values, list):
             continue
@@ -3430,11 +3425,10 @@ def _build_repair_context(
             f"- search_roots: {source_counts.get('search_root_count', 0)}",
             f"- production_sources: {source_counts.get('production_sources', 0)}",
             f"- public_headers: {source_counts.get('public_headers', 0)}",
-            f"- test_or_example_usage: {source_counts.get('test_or_example_usage', 0)}",
             f"- unresolved_sources: {source_counts.get('unresolved_sources', 0)}",
         ]
     )
-    for key in ("production_sources", "public_headers", "test_or_example_usage"):
+    for key in ("production_sources", "public_headers"):
         values = resolved_source_evidence.get(key)
         if not isinstance(values, list) or not values:
             continue
@@ -3683,7 +3677,7 @@ def _build_repair_prompt(context_path: Path) -> str:
     source_evidence_line = (
         f"- resolved_source_evidence: information_paths.resolved_source_evidence / repair_context_facts.resolved_source_evidence "
         f"(production_sources={source_counts.get('production_sources', 0)}, public_headers={source_counts.get('public_headers', 0)}, "
-        f"test_or_example_usage={source_counts.get('test_or_example_usage', 0)}, unresolved_sources={source_counts.get('unresolved_sources', 0)})"
+        f"unresolved_sources={source_counts.get('unresolved_sources', 0)})"
     )
     acceptance_gate_text = "cargo check" if suite == "oss" else "cargo check、OHOS rustc"
     ohos_input_line = "" if suite == "oss" else f"- ohos_root: {ohos_root}"
@@ -3798,7 +3792,7 @@ def _build_repair_prompt(context_path: Path) -> str:
 - 失败译文只以注释形式保留在 rust_file_path 的 source_comment_marker 附近；编译错误、尝试版本和真实翻译/修复提示词不要从源码注释猜，按 artifact 路径读取。
 - prompt_paths 是历史 LLM 输入证据，只用于理解信息缺口和约束错位；不要把旧提示词里不存在于当前 crate 的类型、常量、extern 或模块当成事实。
 - stub_report_count > 0 时，不要猜测 C struct layout、ABI 或外部符号签名；若指定 root cause 的实现依赖缺失类型事实，带证据路径 finish status=blocked，不写 semantic ledger/report。
-- 需要 C/C++ 证据时，先打开 information_paths.resolved_source_evidence 中的 production_sources、public_headers、test_or_example_usage 对应原始源码/header 绝对路径。
+- 需要 C/C++ 证据时，先打开 information_paths.resolved_source_evidence 中的 production_sources、public_headers 对应原始源码/header 绝对路径。
 - extracted_functions 和 functions_manifest 只能作为索引或片段线索，不能替代源码证据；不要只根据 extracted/functions 片段判断翻译准确性。
 - 如果某个指定 root cause 只能用 extracted/functions 片段定位，必须先说明 resolved_source_evidence 中原始源码不可用或已核验的原因。
 - 按需打开 C/C++ 证据时，只用于实现 semantic audit agent 已指定的 root cause cluster；不得重新审计整个模块。
@@ -3890,7 +3884,7 @@ def _build_semantic_audit_prompt(
 - 不读取、不运行、不引用 held-out Rust tests；论文测试不能泄漏到修复阶段。
 - 不修改 Rust、C/C++、extracted facts、type-generation report 或日志。
 - 使用 agent context 中的绝对路径读取事实文档；stub/type 细节只从文档路径读取。
-- 优先从 agent context 的 information_paths.resolved_source_evidence 或 repair_context_facts.resolved_source_evidence 打开 production_sources、public_headers、test_or_example_usage 中的原始源码/header 绝对路径。
+- 优先从 agent context 的 information_paths.resolved_source_evidence 或 repair_context_facts.resolved_source_evidence 打开 production_sources、public_headers 中的原始源码/header 绝对路径。
 - functions_manifest、extracted/functions、type reports、requirements/DLD、semantic_context_index、review_plan 和旧 ledger/report 只能作为索引、导航或待复核摘要，不能替代源码证据。
 - semantic_review_plan 是本轮 coverage seed 索引；必须优先读取，围绕其中 seeds 建立或补齐 semantic_obligations，并尽量在每条 obligation 写入对应 `seed_ids`。
 - semantic_obligations 中的 status=`equivalent` / status=`redesigned_equivalent` / proved/已证明项不能只基于中间产物摘要，必须有原始 C/C++ 源码/header 或明确 usage 证据支撑。

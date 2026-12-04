@@ -49,9 +49,6 @@ DISPLAY_PROJECT_ORDER: List[str] = [
 ]
 _ORDER_INDEX = {n: i for i, n in enumerate(DISPLAY_PROJECT_ORDER)}
 
-DEFAULT_BASE_DIR = Path("/data/home/wangshb/c2-rust_framework/ComparisonMethod/c2saferrust/ohos_converted_test5")
-DEFAULT_HUAWEI_PROJECTS_TSV = Path("/data/home/wangshb/c2-rust_framework/ComparisonMethod/unified/huawei_projects.tsv")
-DEFAULT_OHOS_ROOT = Path("/data/home/wangshb/c2-rust_framework/SelfContained/ohos_full/OpenHarmony-v5.0.1-Release/OpenHarmony")
 
 
 def iter_projects_in_display_order(projects: Dict[str, Any]) -> List[Tuple[str, Any]]:
@@ -90,7 +87,7 @@ except Exception:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Analyze C2Rust baseline on OHOS(test5) projects.")
-    parser.add_argument("--base-dir", type=Path, default=DEFAULT_BASE_DIR)
+    parser.add_argument("--base-dir", type=Path, required=True)
     parser.add_argument("--output", "-o", type=Path, default=None)
     parser.add_argument("--run-clippy", action="store_true")
     parser.add_argument("--analyze-unsafe", action="store_true")
@@ -119,8 +116,8 @@ def main() -> int:
             "as the denominator for ICompRate."
         ),
     )
-    parser.add_argument("--huawei-projects-tsv", type=Path, default=DEFAULT_HUAWEI_PROJECTS_TSV)
-    parser.add_argument("--ohos-root", type=Path, default=DEFAULT_OHOS_ROOT)
+    parser.add_argument("--huawei-projects-tsv", type=Path)
+    parser.add_argument("--ohos-root", type=Path)
     parser.add_argument("--all", action="store_true")
     args = parser.parse_args()
 
@@ -129,6 +126,9 @@ def main() -> int:
     verify_incremental = args.verify_incremental or args.all
     run_ohos_tests = args.run_ohos_tests or args.all
     run_derived_tests = args.run_derived_tests
+
+    if (run_ohos_tests or run_derived_tests) and not (args.huawei_projects_tsv and args.ohos_root):
+        parser.error("运行 OHOS 测试需要 --huawei-projects-tsv 和 --ohos-root")
 
     base_dir = args.base_dir
     if not base_dir.is_dir():

@@ -1,6 +1,7 @@
 Method,ICompRate,TestPass,Unsafe,RequiredUnsafe
 Ours,100.00,100.00,8.59,2.94
 Claude Code,100.00,100.00,4.04,1.84
+RustPrint,100.00,93.75,0.00,0.00
 C2Rust,100.00,100.00,42.88,21.55
 C2SaferRust,100.00,46.88,24.19,10.08
 EvoC2Rust,22.30,12.50,1.33,0.31

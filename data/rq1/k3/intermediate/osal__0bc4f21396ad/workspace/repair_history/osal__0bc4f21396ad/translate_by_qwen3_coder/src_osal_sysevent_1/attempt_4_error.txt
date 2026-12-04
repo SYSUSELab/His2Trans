@@ -1,8 +1,0 @@
-函数: src_osal_sysevent_1
-尝试次数: 4/5
-============================================================
-error[E0606]: casting `&mut __c2r_tu_types_src_osal_sysevent::OsalMutex` as `*mut compat::OsalMutex` is invalid
-  --> src/src_osal_sysevent.rs:25:48
-   |
-   |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-error: could not compile `osal__0bc4f21396ad` (bin "osal__0bc4f21396ad") due to 1 previous error

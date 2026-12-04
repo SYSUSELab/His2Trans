@@ -662,7 +662,7 @@ Features
      to be enabled.
    * Add functions mbedtls_rsa_get_padding_mode() and mbedtls_rsa_get_md_alg()
      to read non-public fields for padding mode and hash id from
-     an mbedtls_rsa_context, as requested in #6917.
+     an mbedtls_rsa_context, following the request in #6917.
    * AES-NI is now supported with Visual Studio.
    * AES-NI is now supported in 32-bit builds, or when MBEDTLS_HAVE_ASM
      is disabled, when compiling with GCC or Clang or a compatible compiler
@@ -1055,7 +1055,7 @@ Features
    * Add support for psa crypto key derivation for elliptic curve
      keys. Fixes #3260.
    * Add function mbedtls_timing_get_final_delay() to access the private
-     final delay field in an mbedtls_timing_delay_context, as requested in
+     final delay field in an mbedtls_timing_delay_context, following the request in
      #5183.
     * Add mbedtls_pk_sign_ext() which allows generating RSA-PSS signatures when
       PSA Crypto is enabled.
@@ -1065,7 +1065,7 @@ Features
      Handshake has completed or not, and thus whether to continue calling
      mbedtls_ssl_handshake_step(), requested in #4383.
    * Add the function mbedtls_ssl_get_own_cid() to access our own connection id
-     within mbedtls_ssl_context, as requested in #5184.
+     within mbedtls_ssl_context, following the request in #5184.
    * Introduce mbedtls_ssl_hs_cb_t typedef for use with
      mbedtls_ssl_conf_cert_cb() and perhaps future callbacks
      during TLS handshake.
@@ -1081,7 +1081,7 @@ Features
      Furthermore you may name an additional file to include after the main
      file with the macro MBEDTLS_PSA_CRYPTO_USER_CONFIG_FILE.
    * Add the function mbedtls_x509_crt_has_ext_type() to access the ext types
-     field within mbedtls_x509_crt context, as requested in #5585.
+     field within mbedtls_x509_crt context, following the request in #5585.
    * Add HKDF-Expand and HKDF-Extract as separate algorithms in the PSA API.
    * Add support for the ARMv8 SHA-2 acceleration instructions when building
      for Aarch64.
@@ -1269,7 +1269,7 @@ Changes
      in Microsoft Visual C++ compiler. Contributed by Microplankton.
    * In CMake builds, add aliases for libraries so that the normal MbedTLS::*
      targets work when MbedTLS is built as a subdirectory. This allows the
-     use of FetchContent, as requested in #5688.
+     use of FetchContent, following the request in #5688.
 
 = mbed TLS 3.1.0 branch released 2021-12-17
 

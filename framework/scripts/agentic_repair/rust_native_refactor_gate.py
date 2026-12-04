@@ -246,7 +246,14 @@ def write_rust_native_refactor_task(
     """生成强制 Rust-native 重构审查任务 JSON。"""
     crate_dir = crate_dir.expanduser().resolve()
     unsafe_payload = run_unsafe_scope_gate(crate_dir, unsafe_json, unsafe_md)
-    abi_payload = run_abi_refactor_inventory(crate_dir, abi_json, abi_md, source_roots=source_roots or [], suite=suite)
+    abi_payload = run_abi_refactor_inventory(
+        crate_dir,
+        abi_json,
+        abi_md,
+        source_roots=source_roots or [],
+        suite=suite,
+        blind_source_evidence=True,
+    )
     unsafe_report = _read_json_object(Path(unsafe_json))
     abi_report = _read_json_object(Path(abi_json))
     suite = str(abi_report.get("suite") or suite or "ohos").strip().lower()

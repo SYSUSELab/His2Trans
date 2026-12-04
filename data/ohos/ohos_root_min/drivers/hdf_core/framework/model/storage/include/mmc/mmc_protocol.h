@@ -236,7 +236,7 @@ enum MmcRspCardStatus {
                                     * command was received.
                                     */
     READY_FOR_DATA = (1 << 8),     /* corresponds to buffer empty signalling on the bus. */
-    SWITCH_ERROR = (1 << 7),       /* If set, the card did not switch to the expected mode as requested by
+    SWITCH_ERROR = (1 << 7),       /* If set, the card did not switch to the mode specified by
                                     * the SWITCH command.
                                     */
     URGENT_BKOPS = (1 << 6),       /* If set, device needs to perform background operations urgently.
@@ -1083,7 +1083,7 @@ enum SdioR5CardStatusBits {
     SDIO_R5_COM_CRC_ERROR = (1 << 15),   /* The CRC chack of the previous command failed. */
     SDIO_R5_ILLEGAL_COMMAND = (1 << 14), /* Command not legal for the card State. */
     SDIO_R5_ERROR = (1 << 11),           /* A general or an unknuwn error occurred during the operation. */
-    SDIO_R5_FUNCTION_NUMBER = (1 << 9),  /* An invalid function number was requested. */
+    SDIO_R5_FUNCTION_NUMBER = (1 << 9),  /* The requested function number was invalid. */
     SDIO_R5_OUT_OF_RANGE = (1 << 8),     /* The command's argument was out of the allowed range for this card. */
 };
 

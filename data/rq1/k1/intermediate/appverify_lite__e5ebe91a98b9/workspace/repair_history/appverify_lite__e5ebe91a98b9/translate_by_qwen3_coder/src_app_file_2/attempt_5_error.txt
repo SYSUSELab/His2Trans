@@ -1,9 +1,0 @@
-函数: src_app_file_2
-尝试次数: 5/5
-============================================================
-error[E0530]: let bindings cannot shadow statics
-  --> src/src_app_file.rs:41:13
-   |
-   | ------------------------------------- the static `g_memoryPageSize` is defined here
-   |             ^^^^^^^^^^^^^^^^ cannot be named the same as a static
-error: could not compile `appverify_lite__e5ebe91a98b9` (bin "appverify_lite__e5ebe91a98b9") due to 1 previous error

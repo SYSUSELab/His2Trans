@@ -6610,7 +6610,7 @@ pub type mode_t = u32;
             try:
                 output_path = Path(self.output_dir)
                 # Look for project name from output path
-                # e.g., .../intermediate/bzip2/workspace/... -> bzip2
+                # 例如，从 .../intermediate/buffer/workspace/... 提取项目名 buffer。
                 project_name = None
                 # Detect from intermediate directory structure (generic approach)
                 if 'intermediate' in output_path.parts:

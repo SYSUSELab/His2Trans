@@ -1,3 +1,5 @@
+# 批量翻译函数体并将检索证据注入提示词。
+
 import os
 import logging
 import time
@@ -149,25 +151,20 @@ def process_single_function(args):
         "on",
     )
 
-    # RQ3.3 knowledge-channel ablation (C0-C6). Defaults MUST keep old behavior.
+    # RQ3.3 知识通道消融（C0–C3），默认从检索结果注入知识。
     def _norm_mode(raw: str) -> str:
         v = (raw or "").strip().lower()
         if v in ("none", "n", "no", "off", "false", "0"):
             return "none"
-        if v in ("oracle", "o"):
-            return "oracle"
-        return "predicted"
+        if v in ("", "predicted", "p"):
+            return "predicted"
+        raise ValueError(f"无效的知识通道模式: {raw!r}，应为 none 或 predicted")
 
     rq3_api_mode = _norm_mode(os.environ.get("C2R_RQ3_API_MAPPING_MODE", ""))
     rq3_partial_mode = _norm_mode(os.environ.get("C2R_RQ3_PARTIAL_IDIOM_MODE", ""))
-    oracle_root = (os.environ.get("C2R_ORACLE_KNOWLEDGE_ROOT") or "").strip()
-    if not oracle_root:
-        oracle_root = str(Path(__file__).resolve().parent / "oracle_rust")
-    oracle_auto_extract = (os.environ.get("C2R_ORACLE_AUTO_EXTRACT", "0").strip().lower() in ("1", "true", "yes", "y", "on"))
-    
     from workspace_config import (
         get_signature_match_path, get_dependencies_not_in_file_rs_path,
-        get_translated_path, WORKSPACE_ROOT
+        get_translated_path
     )
     
     target_dir = get_translated_path(project, llm)
@@ -296,8 +293,7 @@ def process_single_function(args):
                 except Exception as e:
                     logging.info(f"Error reading RAG file {question_path}: {e}")
         else:
-            # Controlled ablation path (C0-C6): per-channel = none/predicted/oracle.
-            func_key = Path(question_path).stem  # e.g. <file_name>_<index>
+            # 分别控制 API 映射和代码片段通道。
 
             # top-k: cap by knowledge items (same semantics as incremental_translate.py)
             rag_topk = None
@@ -318,79 +314,6 @@ def process_single_function(args):
             api_mapping_hints = []
             partial_hints = []
 
-            def _clean_json_text(s: str) -> str:
-                s = (s or "").strip()
-                if s.startswith("```json"):
-                    s = s[len("```json") :]
-                if s.startswith("```"):
-                    s = s[len("```") :]
-                if s.endswith("```"):
-                    s = s[: -len("```")]
-                return s.strip()
-
-            def _extract_oracle_knowledge_via_llm(c_code: str, rust_code: str) -> list:
-                from vllm_parallel_knowledge_extractor import PROMPT_TEMPLATE, convert_llm_record_to_extracted_knowledge
-                prompt = PROMPT_TEMPLATE.replace("{c_code}", c_code or "").replace("{rust_code}", rust_code or "")
-                content = generation([{"role": "user", "content": prompt}])
-                cleaned = _clean_json_text(content)
-                try:
-                    obj = json.loads(cleaned)
-                except Exception:
-                    start = cleaned.find("{")
-                    end = cleaned.rfind("}")
-                    obj = json.loads(cleaned[start : end + 1]) if start >= 0 and end > start else {}
-                if not isinstance(obj, dict):
-                    return []
-                extracted = convert_llm_record_to_extracted_knowledge(obj, source="oracle_vllm")
-                return [k for k in extracted if isinstance(k, dict) and k.get("knowledge_type") in ("API_Mapping", "Partial")]
-
-            def _load_oracle_extracted_knowledge() -> list:
-                proj_dir = Path(oracle_root) / str(project)
-                rec_path = proj_dir / f"{func_key}.json"
-
-                cache_dir = WORKSPACE_ROOT / "rag" / "oracle_extracted_cache" / str(project)
-                cache_path = cache_dir / f"{func_key}.json"
-                if cache_path.exists():
-                    try:
-                        data = json.loads(cache_path.read_text(encoding="utf-8", errors="ignore") or "[]")
-                        return data if isinstance(data, list) else []
-                    except Exception:
-                        pass
-
-                rec = None
-                if rec_path.exists():
-                    try:
-                        rec = json.loads(rec_path.read_text(encoding="utf-8", errors="ignore") or "{}")
-                    except Exception:
-                        rec = None
-                if not isinstance(rec, dict):
-                    return []
-
-                ek = rec.get("extracted_knowledge")
-                if isinstance(ek, list) and ek:
-                    try:
-                        cache_dir.mkdir(parents=True, exist_ok=True)
-                        cache_path.write_text(json.dumps(ek, ensure_ascii=False, indent=2), encoding="utf-8")
-                    except Exception:
-                        pass
-                    return ek
-
-                if not oracle_auto_extract:
-                    return []
-
-                rust_code = (rec.get("rust_code") or "").strip()
-                if not rust_code:
-                    return []
-
-                extracted = _extract_oracle_knowledge_via_llm(corpus_func, rust_code)
-                if extracted:
-                    try:
-                        cache_dir.mkdir(parents=True, exist_ok=True)
-                        cache_path.write_text(json.dumps(extracted, ensure_ascii=False, indent=2), encoding="utf-8")
-                    except Exception:
-                        pass
-                return extracted
-
             # -------- predicted knowledge (RAG) --------
             rag_blocks = []
             if use_rag_context and (rq3_api_mode == "predicted" or rq3_partial_mode == "predicted"):
@@ -402,7 +325,7 @@ def process_single_function(args):
                 except Exception as e:
                     logging.info(f"Error reading RAG file {question_path}: {e}")
 
-            # Examples are treated as part of the Partial/Idiom channel to avoid leakage in oracle/none settings.
+            # 翻译示例随代码片段通道一起启用。
             if rag_blocks and rq3_partial_mode == "predicted":
                 example_blocks = rag_blocks[:2]
                 translation_examples = []
@@ -439,37 +362,6 @@ def process_single_function(args):
                             if c_api and rust_api:
                                 api_mapping_hints.append(f"- API Mapping: `{c_api}` → `{rust_api}` ({desc})")
                         elif k_type == "Partial" and rq3_partial_mode == "predicted" and len(partial_hints) < top_k_partial:
-                            c_frag = (k.get("c_fragment") or "")[:50]
-                            rust_frag = (k.get("rust_fragment") or "")[:50]
-                            desc = (k.get("description") or "").strip()
-                            if c_frag and rust_frag:
-                                partial_hints.append(f"- Pattern: `{c_frag}...` → `{rust_frag}...` ({desc})")
-
-            # -------- oracle knowledge --------
-            if rq3_api_mode == "oracle" or rq3_partial_mode == "oracle":
-                oracle_knowledge = _load_oracle_extracted_knowledge()
-                if oracle_knowledge:
-                    if rq3_api_mode == "oracle":
-                        for k in oracle_knowledge:
-                            if len(api_mapping_hints) >= top_k_api:
-                                break
-                            if not isinstance(k, dict):
-                                continue
-                            if k.get("knowledge_type") != "API_Mapping":
-                                continue
-                            c_api = (k.get("c_api") or "").strip()
-                            rust_api = (k.get("rust_api") or "").strip()
-                            desc = (k.get("description") or "").strip()
-                            if c_api and rust_api:
-                                api_mapping_hints.append(f"- API Mapping: `{c_api}` → `{rust_api}` ({desc})")
-                    if rq3_partial_mode == "oracle":
-                        for k in oracle_knowledge:
-                            if len(partial_hints) >= top_k_partial:
-                                break
-                            if not isinstance(k, dict):
-                                continue
-                            if k.get("knowledge_type") != "Partial":
-                                continue
                             c_frag = (k.get("c_fragment") or "")[:50]
                             rust_frag = (k.get("rust_fragment") or "")[:50]
                             desc = (k.get("description") or "").strip()

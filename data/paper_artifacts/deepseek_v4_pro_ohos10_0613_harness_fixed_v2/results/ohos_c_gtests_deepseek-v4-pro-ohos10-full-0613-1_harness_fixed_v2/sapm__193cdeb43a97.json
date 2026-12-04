@@ -617,17 +617,6 @@
   },
   "staticlib": "/tmp/paper_ohos_c_gtest_sapm__193cdeb43a97_se4uh30f/build/crate/target/release/libsapm__193cdeb43a97.a",
   "staticlib_symbol_count": 348,
-  "test_symbols_from_rust_staticlib": [
-    "AudioCodecSapmGetCtrlOps",
-    "AudioCodecSapmSetCtrlOps",
-    "AudioSampPowerUp",
-    "AudioSampSetPowerMonitor",
-    "AudioSapmAddRoutes",
-    "AudioSapmNewComponents",
-    "AudioSapmNewControls",
-    "AudioSapmSleep"
-  ],
-  "rust_symbols_covered": true,
   "securec_build": [
     {
       "cmd": [

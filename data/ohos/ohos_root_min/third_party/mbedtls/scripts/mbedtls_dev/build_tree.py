@@ -1,5 +1,4 @@
-"""Mbed TLS build tree information and manipulation.
-"""
+"""识别 Mbed TLS 源码树，为 PSA 和 SSL 生成脚本提供路径。"""
 
 # Copyright The Mbed TLS Contributors
 # SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
@@ -17,7 +16,7 @@ def looks_like_tf_psa_crypto_root(path: str) -> bool:
 def looks_like_mbedtls_root(path: str) -> bool:
     """Whether the given directory looks like the root of the Mbed TLS source tree."""
     return all(os.path.isdir(os.path.join(path, subdir))
-               for subdir in ['include', 'library', 'programs', 'tests'])
+               for subdir in ['include', 'library', 'programs'])
 
 def looks_like_root(path: str) -> bool:
     return looks_like_tf_psa_crypto_root(path) or looks_like_mbedtls_root(path)
@@ -58,7 +57,7 @@ def check_repo_path():
     """Check that the current working directory is the project root, and throw
     an exception if not.
     """
-    if not all(os.path.isdir(d) for d in ["include", "library", "tests"]):
+    if not looks_like_mbedtls_root(os.curdir):
         raise Exception("This script must be run from Mbed TLS root")
 
 def chdir_to_root() -> None:

@@ -823,35 +823,18 @@ class IncrementalTranslator:
             "on",
         )
 
-        # ===================== RQ3.3: Knowledge channel ablation (C0-C6) =====================
-        # Default behavior MUST remain unchanged unless the env vars are explicitly set:
-        # - C2R_RQ3_API_MAPPING_MODE: none|predicted|oracle (default: predicted)
-        # - C2R_RQ3_PARTIAL_IDIOM_MODE: none|predicted|oracle (default: predicted)
-        # - C2R_ORACLE_KNOWLEDGE_ROOT: oracle root dir (default: <repo>/oracle_rust)
-        # - C2R_ORACLE_AUTO_EXTRACT: 1/0 (default: 0)
+        # RQ3.3 知识通道消融（C0–C3），默认从检索结果注入知识。
         def _norm_mode(raw: str) -> str:
             v = (raw or "").strip().lower()
             if v in ("none", "n", "no", "off", "false", "0"):
                 return "none"
-            if v in ("oracle", "o"):
-                return "oracle"
-            # default fallback: predicted
-            return "predicted"
+            if v in ("", "predicted", "p"):
+                return "predicted"
+            raise ValueError(f"无效的知识通道模式: {raw!r}，应为 none 或 predicted")
 
         self._rq3_api_mapping_mode = _norm_mode(os.environ.get("C2R_RQ3_API_MAPPING_MODE", ""))
         self._rq3_partial_idiom_mode = _norm_mode(os.environ.get("C2R_RQ3_PARTIAL_IDIOM_MODE", ""))
 
-        _oracle_root_env = (os.environ.get("C2R_ORACLE_KNOWLEDGE_ROOT") or "").strip()
-        if _oracle_root_env:
-            self._oracle_knowledge_root = Path(_oracle_root_env).expanduser()
-        else:
-            # incremental_translate.py lives at repo root; keep oracle_rust beside it by default.
-            self._oracle_knowledge_root = Path(__file__).resolve().parent / "oracle_rust"
-
-        self._oracle_auto_extract = (os.environ.get("C2R_ORACLE_AUTO_EXTRACT", "0").strip().lower() in ("1", "true", "yes", "y", "on"))
-        self._oracle_index_loaded = False
-        self._oracle_funcname_to_path: Dict[str, Path] = {}
-        self._oracle_funckey_to_path: Dict[str, Path] = {}
         self.project_src_dir = get_project_path(project_name)
         self.source_skeleton_dir = get_source_skeleton_path(project_name)
 
@@ -2336,8 +2319,8 @@ unsafe {
         parts = [
             "\n## Internal Callees: Deterministic Rust Module Paths (CRITICAL - E0425 FIX)\n"
             "**⚠️ YOU MUST USE THE FULL PATH when calling these functions!**\n"
-            "- WRONG: `ZopfliCalculateEntropy(...)` → ERROR: E0425 cannot find function\n"
-            "- CORRECT: `crate::src_tree::ZopfliCalculateEntropy(...)`\n\n"
+            "- WRONG: `buffer_length(...)` → ERROR: E0425 cannot find function\n"
+            "- CORRECT: `crate::src_buffer::buffer_length(...)`\n\n"
         ]
         if lines:
             parts.append(
@@ -6248,7 +6231,7 @@ unsafe {
         # function items to `pub` (safe: this is fallback-only code, not truth-layer).
         #
         # 2026-01-07 修复: 原正则 `^` 要求严格行首匹配，但 c2rust 生成的函数可能有缩进，
-        # 导致无法添加 pub (如 zopfli 的 BoundaryPM)。改用 `^(\s*)` 捕获任意前导空白。
+        # 导致无法添加 pub。改用 `^(\s*)` 捕获任意前导空白。
         try:
             out_text = re.sub(r'(?m)^(\s*)unsafe\s+extern\s+"C"\s+fn\s+', r'\1pub unsafe extern "C" fn ', out_text)
             out_text = re.sub(r'(?m)^(\s*)extern\s+"C"\s+fn\s+', r'\1pub extern "C" fn ', out_text)
@@ -9662,222 +9645,6 @@ unsafe {
 
         return False
 
-    # ===================== RQ3.3: Oracle knowledge support (C0-C6) =====================
-    def _oracle_project_dir(self) -> Path:
-        return Path(self._oracle_knowledge_root) / str(self.project_name)
-
-    def _maybe_load_oracle_index(self) -> None:
-        """
-        Build a best-effort index for oracle reference files:
-        - by function_name (record["function_name"] or record["name"])
-        - by func_key (record["func_key"]) if present
-        """
-        if self._oracle_index_loaded:
-            return
-        self._oracle_index_loaded = True
-
-        proj_dir = self._oracle_project_dir()
-        if not proj_dir.is_dir():
-            return
-
-        # Prefer manifest.json if present (smaller + explicit).
-        candidates: List[Path] = []
-        manifest = proj_dir / "manifest.json"
-        if manifest.is_file():
-            try:
-                data = json.loads(manifest.read_text(encoding="utf-8", errors="ignore") or "{}")
-                files = data.get("files") if isinstance(data, dict) else None
-                if isinstance(files, list):
-                    for fn in files:
-                        p = proj_dir / str(fn)
-                        if p.is_file() and p.suffix.lower() == ".json":
-                            candidates.append(p)
-            except Exception:
-                candidates = []
-
-        # Fall back to scanning the project dir.
-        if not candidates:
-            try:
-                for p in sorted(proj_dir.glob("*.json")):
-                    if p.name == "manifest.json":
-                        continue
-                    candidates.append(p)
-            except Exception:
-                candidates = []
-
-        for p in candidates:
-            try:
-                rec = json.loads(p.read_text(encoding="utf-8", errors="ignore") or "{}")
-            except Exception:
-                continue
-            if not isinstance(rec, dict):
-                continue
-            fn = (rec.get("function_name") or rec.get("name") or "").strip()
-            if fn:
-                self._oracle_funcname_to_path.setdefault(fn, p)
-            fk = (rec.get("func_key") or "").strip()
-            if fk:
-                self._oracle_funckey_to_path.setdefault(fk, p)
-
-    def _load_oracle_record(self, func_info: FunctionInfo) -> Optional[Dict[str, Any]]:
-        """
-        Load an oracle reference record for this function.
-
-        Supported layouts under <oracle_root>/<project>/:
-        - <file_name>_<index>.json
-        - <func_name>.json
-        - manifest.json + arbitrary file list (each record contains function_name)
-        """
-        proj_dir = self._oracle_project_dir()
-        if not proj_dir.is_dir():
-            return None
-
-        # 1) direct match by func_key (file_name_index)
-        direct_key = f"{func_info.file_name}_{func_info.index}"
-        for candidate in (
-            proj_dir / f"{direct_key}.json",
-            proj_dir / f"{func_info.name}.json",
-        ):
-            if candidate.is_file():
-                try:
-                    rec = json.loads(candidate.read_text(encoding="utf-8", errors="ignore") or "{}")
-                    return rec if isinstance(rec, dict) else None
-                except Exception:
-                    return None
-
-        # 2) index-based match (manifest or scan)
-        self._maybe_load_oracle_index()
-        if direct_key in self._oracle_funckey_to_path:
-            p = self._oracle_funckey_to_path[direct_key]
-            try:
-                rec = json.loads(p.read_text(encoding="utf-8", errors="ignore") or "{}")
-                return rec if isinstance(rec, dict) else None
-            except Exception:
-                return None
-
-        if func_info.name in self._oracle_funcname_to_path:
-            p = self._oracle_funcname_to_path[func_info.name]
-            try:
-                rec = json.loads(p.read_text(encoding="utf-8", errors="ignore") or "{}")
-                return rec if isinstance(rec, dict) else None
-            except Exception:
-                return None
-
-        return None
-
-    @staticmethod
-    def _clean_json_text_for_oracle(s: str) -> str:
-        s = (s or "").strip()
-        if s.startswith("```json"):
-            s = s[len("```json") :]
-        if s.startswith("```"):
-            s = s[len("```") :]
-        if s.endswith("```"):
-            s = s[: -len("```")]
-        return s.strip()
-
-    def _extract_oracle_knowledge_via_llm(self, *, c_code: str, rust_code: str, task_id: str) -> List[Dict[str, Any]]:
-        """
-        Reuse the existing knowledge extractor prompt (vllm_parallel_knowledge_extractor.py)
-        to extract API_Mapping / Partial knowledge from (C, oracle Rust).
-        """
-        from generate.generation import generation
-        from vllm_parallel_knowledge_extractor import PROMPT_TEMPLATE, convert_llm_record_to_extracted_knowledge
-
-        prompt = PROMPT_TEMPLATE.replace("{c_code}", c_code or "").replace("{rust_code}", rust_code or "")
-        content = generation([{"role": "user", "content": prompt}])
-
-        cleaned = self._clean_json_text_for_oracle(content)
-        obj = None
-        try:
-            obj = json.loads(cleaned)
-        except Exception:
-            # Best-effort salvage: take the outermost JSON object.
-            start = cleaned.find("{")
-            end = cleaned.rfind("}")
-            if start >= 0 and end > start:
-                try:
-                    obj = json.loads(cleaned[start : end + 1])
-                except Exception:
-                    obj = None
-
-        if not isinstance(obj, dict):
-            logger.debug(f"[Oracle] knowledge extraction JSON parse failed: task={task_id}")
-            return []
-
-        # Convert to the KB schema used by downstream prompt injection.
-        extracted = convert_llm_record_to_extracted_knowledge(obj, source="oracle_vllm")
-        # Keep only the two channels used in RQ3.3 (ignore Full).
-        out: List[Dict[str, Any]] = []
-        for k in extracted:
-            if not isinstance(k, dict):
-                continue
-            kt = (k.get("knowledge_type") or "").strip()
-            if kt in ("API_Mapping", "Partial"):
-                out.append(k)
-        return out
-
-    def _load_oracle_extracted_knowledge(self, func_info: FunctionInfo, *, topk: int) -> List[Dict[str, Any]]:
-        """
-        Load per-function oracle extracted knowledge (API_Mapping / Partial).
-
-        Cache strategy (run-local, safe):
-        - <workspace>/rag/oracle_extracted_cache/<project>/<file_name>_<index>.json
-        """
-        func_key = f"{func_info.file_name}_{func_info.index}"
-        cache_dir = self.workspace_root / "rag" / "oracle_extracted_cache" / str(self.project_name)
-        cache_path = cache_dir / f"{func_key}.json"
-
-        # 1) cache hit
-        if cache_path.is_file():
-            try:
-                data = json.loads(cache_path.read_text(encoding="utf-8", errors="ignore") or "[]")
-                if isinstance(data, list):
-                    return data
-            except Exception:
-                pass
-
-        # 2) oracle record contains extracted_knowledge already
-        rec = self._load_oracle_record(func_info)
-        if not rec:
-            return []
-        ek = rec.get("extracted_knowledge")
-        if isinstance(ek, list) and ek:
-            try:
-                cache_dir.mkdir(parents=True, exist_ok=True)
-                cache_path.write_text(json.dumps(ek, ensure_ascii=False, indent=2), encoding="utf-8")
-            except Exception:
-                pass
-            return ek
-
-        # 3) optionally run extractor to derive knowledge from (C, oracle Rust)
-        if not self._oracle_auto_extract:
-            return []
-
-        rust_code = (rec.get("rust_code") or "").strip()
-        if not rust_code:
-            return []
-        c_code = (func_info.c_code or "").strip()
-        if not c_code:
-            c_code = (rec.get("c_code") or "").strip()
-        if not c_code:
-            return []
-
-        try:
-            task_id = f"{self.project_name}:{func_key}"
-            extracted = self._extract_oracle_knowledge_via_llm(c_code=c_code, rust_code=rust_code, task_id=task_id)
-            if extracted:
-                # Best-effort cap: keep cache reasonably small even if the extractor outputs many items.
-                if topk > 0:
-                    # keep a bit more than topk to allow per-channel capping later
-                    extracted = extracted[: max(topk * 2, topk)]
-                cache_dir.mkdir(parents=True, exist_ok=True)
-                cache_path.write_text(json.dumps(extracted, ensure_ascii=False, indent=2), encoding="utf-8")
-            return extracted
-        except Exception as e:
-            logger.debug(f"[Oracle] knowledge auto-extract failed: {func_key}: {e}")
-            return []
-
     def _translate_function(self, func_info: FunctionInfo, skeleton_context: str) -> Optional[str]:
         """
         两步走翻译策略 (参考 SACTOR)
@@ -10008,8 +9775,8 @@ OUTPUT FORMAT (STRICT):
 ## INTERNAL FUNCTION CALLS (CRITICAL - E0425 FIX)
 - When calling functions defined in OTHER source modules (e.g., `src_tree.rs`), you MUST use the full path
 - Check the "Internal Callees" section in the prompt for the correct module path
-- WRONG: `ZopfliCalculateEntropy(...)` → ERROR: E0425 cannot find function
-- CORRECT: `crate::src_tree::ZopfliCalculateEntropy(...)`
+- WRONG: `buffer_length(...)` → ERROR: E0425 cannot find function
+- CORRECT: `crate::src_buffer::buffer_length(...)`
 
 ## OUTPUT SIZE
 - Keep the function body compact. Do NOT generate hundreds of unused temporary variables; every `let` must be used.
@@ -10043,7 +9810,7 @@ GOAL: Make it compile. Idiomatic refactoring happens in Phase 3.2."""
 
         # RQ3.3 / RQ3.2:
         # - default: inject predicted knowledge from RAG (API_Mapping + Partial)
-        # - ablation: independently switch each channel to none/predicted/oracle
+        # - ablation: independently switch each channel to none/predicted
         rag_knowledge = ""
         api_mode = getattr(self, "_rq3_api_mapping_mode", "predicted")
         partial_mode = getattr(self, "_rq3_partial_idiom_mode", "predicted")
@@ -10198,7 +9965,7 @@ GOAL: Make it compile. Idiomatic refactoring happens in Phase 3.2."""
             else:
                 logger.debug("RAG prompt injection disabled (C2R_USE_RAG_CONTEXT=false); skipping.")
         else:
-            # Controlled ablation path (C0-C6): per-channel = none/predicted/oracle.
+            # Controlled ablation path (C0-C3): per-channel = none/predicted.
             # Top-k semantics: cap by *knowledge items*, not by code-pair blocks.
             rag_topk = None
             _rag_topk_raw = os.environ.get("C2R_RAG_TOPK", "").strip()
@@ -10286,49 +10053,11 @@ GOAL: Make it compile. Idiomatic refactoring happens in Phase 3.2."""
             elif (api_mode == "predicted" or partial_mode == "predicted") and (not self._enable_rag_context):
                 logger.debug("[RQ3.3] predicted channel requested but C2R_USE_RAG_CONTEXT=false; skipping predicted knowledge.")
 
-            # -------- oracle --------
-            need_oracle_api = (api_mode == "oracle")
-            need_oracle_partial = (partial_mode == "oracle")
-            if need_oracle_api or need_oracle_partial:
-                oracle_knowledge = self._load_oracle_extracted_knowledge(func_info, topk=max(TOP_K_API, TOP_K_PARTIAL))
-                if oracle_knowledge:
-                    if need_oracle_api:
-                        for k in oracle_knowledge:
-                            if len(api_mappings) >= TOP_K_API:
-                                break
-                            if not isinstance(k, dict):
-                                continue
-                            if (k.get("knowledge_type") or "") != "API_Mapping":
-                                continue
-                            c_api = (k.get("c_api") or "").strip()
-                            rust_api = (k.get("rust_api") or "").strip()
-                            desc = (k.get("description") or "").strip()
-                            if c_api and rust_api:
-                                api_mappings.append((c_api, rust_api, desc))
-                    if need_oracle_partial:
-                        for k in oracle_knowledge:
-                            if len(partial_patterns) >= TOP_K_PARTIAL:
-                                break
-                            if not isinstance(k, dict):
-                                continue
-                            if (k.get("knowledge_type") or "") != "Partial":
-                                continue
-                            c_frag = (k.get("c_fragment") or "").strip()
-                            rust_frag = (k.get("rust_fragment") or "").strip()
-                            desc = (k.get("description") or "").strip()
-                            if c_frag and rust_frag:
-                                partial_patterns.append((c_frag, rust_frag, desc))
-                else:
-                    logger.debug(f"[Oracle] 未找到/未生成可用知识: {func_info.name} ({func_info.file_name}_{func_info.index})")
-
             # -------- format prompt injection --------
             knowledge_hints: List[str] = []
 
-            api_src = "RAG" if api_mode == "predicted" else ("ORACLE" if api_mode == "oracle" else "")
-            partial_src = "RAG" if partial_mode == "predicted" else ("ORACLE" if partial_mode == "oracle" else "")
-
             if api_mappings:
-                knowledge_hints.append(f"## API Mappings (top {TOP_K_API} items from {api_src})")
+                knowledge_hints.append(f"## API Mappings (top {TOP_K_API} items from RAG)")
                 for c_api, rust_api, desc in api_mappings:
                     if desc:
                         knowledge_hints.append(f"- `{c_api}` → `{rust_api}` ({desc})")
@@ -10336,7 +10065,7 @@ GOAL: Make it compile. Idiomatic refactoring happens in Phase 3.2."""
                         knowledge_hints.append(f"- `{c_api}` → `{rust_api}`")
 
             if partial_patterns:
-                knowledge_hints.append(f"\n## Code Patterns (top {TOP_K_PARTIAL} items from {partial_src})")
+                knowledge_hints.append(f"\n## Code Patterns (top {TOP_K_PARTIAL} items from RAG)")
                 for c_frag, rust_frag, desc in partial_patterns:
                     if len(c_frag) <= 300 and len(rust_frag) <= 300:
                         if desc:
@@ -10352,27 +10081,12 @@ GOAL: Make it compile. Idiomatic refactoring happens in Phase 3.2."""
                             knowledge_hints.append(f"- C: `{c_preview}` → Rust: `{rust_preview}`")
 
             if knowledge_hints:
-                sources: List[str] = []
-                if api_mappings and api_src and api_src not in sources:
-                    sources.append(api_src)
-                if partial_patterns and partial_src and partial_src not in sources:
-                    sources.append(partial_src)
-                # Keep legacy wording for single-source RAG (user might diff prompts for regressions).
-                if sources == ["RAG"]:
-                    header = "from RAG"
-                elif sources == ["ORACLE"]:
-                    header = "from ORACLE"
-                else:
-                    header = "from " + "+".join(sources)
-
-                knowledge_notice = ""
-                if "RAG" in sources:
-                    knowledge_notice = (
-                        "NOTE: RAG retrieved knowledge is optional and may be unrelated. "
-                        "Use it only when it matches the target C/C++ source, target Rust signature, "
-                        "dependency closure and types.rs. Source/signature/dependency/types facts override RAG.\n"
-                    )
-                rag_knowledge = "\n\n## Extracted Translation Knowledge (" + header + ")\n" + knowledge_notice + "\n".join(knowledge_hints)
+                knowledge_notice = (
+                    "NOTE: RAG retrieved knowledge is optional and may be unrelated. "
+                    "Use it only when it matches the target C/C++ source, target Rust signature, "
+                    "dependency closure and types.rs. Source/signature/dependency/types facts override RAG.\n"
+                )
+                rag_knowledge = "\n\n## Extracted Translation Knowledge (from RAG)\n" + knowledge_notice + "\n".join(knowledge_hints)
                 logger.info(
                     f"[Knowledge统计] 函数: {func_info.name}, api_mode={api_mode}, partial_mode={partial_mode}, "
                     f"API映射: {len(api_mappings)}, 代码模式: {len(partial_patterns)}, 总长度: {len(rag_knowledge)} 字符"
@@ -12904,8 +12618,8 @@ OUTPUT FORMAT (STRICT):
 ## INTERNAL FUNCTION CALLS (CRITICAL - E0425 FIX)
 - When calling functions defined in OTHER source modules (e.g., `src_tree.rs`), you MUST use the full path
 - Check the "Internal Callees" section in the prompt for the correct module path
-- WRONG: `ZopfliCalculateEntropy(...)` → ERROR: E0425 cannot find function
-- CORRECT: `crate::src_tree::ZopfliCalculateEntropy(...)`
+- WRONG: `buffer_length(...)` → ERROR: E0425 cannot find function
+- CORRECT: `crate::src_buffer::buffer_length(...)`
 
 ## OUTPUT SIZE
 - Keep the function body compact. Do NOT generate hundreds of unused temporary variables; every `let` must be used.

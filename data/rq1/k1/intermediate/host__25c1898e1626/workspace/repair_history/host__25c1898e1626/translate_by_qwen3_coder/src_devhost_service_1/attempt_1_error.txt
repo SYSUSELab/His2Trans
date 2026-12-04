@@ -1,8 +1,0 @@
-函数: src_devhost_service_1
-尝试次数: 1/5
-============================================================
-error[E0606]: casting `&DListHead` as `*mut DListHead` is invalid
-  --> src/src_devhost_service.rs:30:27
-   |
-   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-error: could not compile `host__25c1898e1626` (bin "host__25c1898e1626") due to 1 previous error

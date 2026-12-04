@@ -7,6 +7,7 @@ import argparse
 import contextlib
 import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -835,7 +836,7 @@ class TestPostRepairContext(unittest.TestCase):
             self.assertIn("root_cause:RC::demo::wrong_return", context["repair_progress"]["recommended_focus"])
             self.assertTrue(context["repair_progress"]["do_not_reaudit_semantics"])
             self.assertNotIn("semantic_audit_owned", context["write_policy"])
-            self.assertTrue(context["information_paths"]["ohos_root"].endswith("OpenHarmony-v5.0.1-Release/OpenHarmony"))
+            self.assertEqual(context["information_paths"]["ohos_root"], str(DEFAULT_OHOS_ROOT.resolve()))
             self.assertEqual(context["write_scope"]["preferred_edit_targets"], ["src/*.rs", "src/types.rs", "src/compat.rs", "build.rs", "native/*"])
 
             prompt = _build_repair_prompt(context_path)
@@ -927,7 +928,7 @@ class TestPostRepairContext(unittest.TestCase):
             self.assertTrue(context["repair_progress"]["do_not_reaudit_semantics"])
 
     def test_repair_context_resolves_original_source_evidence(self) -> None:
-        """repair context 顶层提供真实 C/C++ 源码、header 和测试/示例用法入口。"""
+        """repair context 只索引生产源码和头文件。"""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             workspace = root / "workspace"
@@ -935,9 +936,13 @@ class TestPostRepairContext(unittest.TestCase):
             (source_root / "src").mkdir(parents=True)
             (source_root / "include").mkdir()
             (source_root / "tests").mkdir()
+            (source_root / "examples").mkdir()
             (source_root / "src" / "core.c").write_text("int core(void) { return 7; }\n", encoding="utf-8")
             (source_root / "include" / "core.h").write_text("int core(void);\n", encoding="utf-8")
-            (source_root / "tests" / "core_test.c").write_text("int main(void) { return core(); }\n", encoding="utf-8")
+            test_path = source_root / "tests" / "core_test.c"
+            test_path.write_text("int main(void) { return core(); }\n", encoding="utf-8")
+            (source_root / "examples" / "demo.h").write_text("int demo(void);\n", encoding="utf-8")
+            (source_root / "include" / "alias.h").symlink_to(test_path)
             extracted_root = workspace / "extracted" / "demo"
             (extracted_root / "functions").mkdir(parents=True)
             (extracted_root / "functions_manifest.json").write_text(
@@ -950,6 +955,10 @@ class TestPostRepairContext(unittest.TestCase):
                                 "func_file": "src_core_1",
                                 "start_line": 1,
                                 "end_line": 1,
+                            },
+                            {
+                                "source_path": str(test_path),
+                                "uid": "tests_core_test:1:main",
                             },
                             {
                                 "source_file": "missing_source",
@@ -1000,8 +1009,12 @@ class TestPostRepairContext(unittest.TestCase):
             self.assertEqual(evidence["production_sources"][0]["source_key"], "src_core")
             self.assertEqual(evidence["production_sources"][0]["start_line"], 1)
             self.assertEqual(evidence["public_headers"][0]["path"], str((source_root / "include" / "core.h").resolve()))
-            self.assertEqual(evidence["test_or_example_usage"][0]["path"], str((source_root / "tests" / "core_test.c").resolve()))
-            self.assertEqual(evidence["unresolved_sources"][0]["source_key"], "missing_source")
+            self.assertEqual(len(evidence["public_headers"]), 1)
+            self.assertEqual(evidence["counts"]["scanned_source_file_count"], 2)
+            self.assertEqual(
+                [entry["source_key"] for entry in evidence["unresolved_sources"]],
+                ["missing_source"],
+            )
             self.assertEqual(context["information_paths"]["resolved_source_evidence"]["counts"]["production_sources"], 1)
             self.assertEqual(context["repair_context_summary"]["resolved_source_evidence_counts"]["public_headers"], 1)
 
@@ -2665,7 +2678,6 @@ class TestPostRepairContext(unittest.TestCase):
                                 "schema_version": "c2r_resolved_source_evidence_v1",
                                 "production_sources": [],
                                 "public_headers": [],
-                                "test_or_example_usage": [],
                                 "unresolved_sources": [],
                                 "counts": {},
                             },
@@ -2797,7 +2809,6 @@ class TestPostRepairContext(unittest.TestCase):
                                 "schema_version": "c2r_resolved_source_evidence_v1",
                                 "production_sources": [],
                                 "public_headers": [],
-                                "test_or_example_usage": [],
                                 "unresolved_sources": [],
                                 "counts": {},
                             },
@@ -2994,6 +3005,52 @@ class TestPostRepairContext(unittest.TestCase):
             log_dir.mkdir(parents=True)
             roots = _write_roots(cwd, log_dir, parent_depth=0)
             self.assertEqual(roots, (cwd.resolve(), log_dir.resolve()))
+
+    def test_action_runner_blocks_external_test_paths(self) -> None:
+        """三个读取 action 均拒绝外部测试路径及指向测试的软链接。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cwd = root / "crate"
+            cwd.mkdir()
+            source = root / "ohos" / "drivers"
+            test_path = source / "test" / "unittest" / "common" / "foo_test.cpp"
+            test_path.parent.mkdir(parents=True)
+            test_path.write_text("int held_out_test;\n", encoding="utf-8")
+            (source / "core.cpp").write_text("int production;\n", encoding="utf-8")
+            (source / "alias.cpp").symlink_to(test_path)
+            (cwd / "alias.cpp").symlink_to(test_path)
+            runner = OpenAIActionRunner()
+
+            for path in (test_path, "../ohos/drivers/test/unittest/common/foo_test.cpp", "alias.cpp"):
+                with self.subTest(path=path):
+                    read = runner._read_file({"path": str(path)}, cwd=cwd)
+                    self.assertFalse(read["ok"])
+                    self.assertIn("test path blocked", read["error"])
+            listed = runner._list_dir({"path": str(source)}, cwd=cwd)
+            self.assertEqual(listed["entries"], ["core.cpp"])
+            read = runner._read_file({"path": str(source / "core.cpp")}, cwd=cwd)
+            self.assertIn("int production;", read["content"])
+            for observation in (
+                runner._list_dir({"path": str(test_path.parent)}, cwd=cwd),
+                runner._rg({"path": str(test_path), "pattern": "held_out_test"}, cwd=cwd),
+            ):
+                self.assertFalse(observation["ok"])
+                self.assertIn("test path blocked", observation["error"])
+
+    @unittest.skipUnless(shutil.which("rg"), "需要 ripgrep 验证递归搜索")
+    def test_action_runner_rg_excludes_external_tests_recursively(self) -> None:
+        """递归搜索只返回生产源码的匹配。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cwd = root / "crate"
+            cwd.mkdir()
+            source = root / "external"
+            (source / "unittest").mkdir(parents=True)
+            for path in ("unittest/foo.cpp", "foo_test.cpp", "test_foo.cpp", "foo.cpp"):
+                (source / path).write_text("int match_me;\n", encoding="utf-8")
+            observation = OpenAIActionRunner()._rg({"path": str(source), "pattern": "match_me"}, cwd=cwd)
+            self.assertTrue(observation["ok"], observation)
+            self.assertEqual(observation["stdout"].splitlines(), [f"{source}/foo.cpp:1:int match_me;"])
 
     def test_agent_returncode_keeps_zero(self) -> None:
         """returncode=0 必须保持成功，不能被 `or 1` 误判成失败。"""

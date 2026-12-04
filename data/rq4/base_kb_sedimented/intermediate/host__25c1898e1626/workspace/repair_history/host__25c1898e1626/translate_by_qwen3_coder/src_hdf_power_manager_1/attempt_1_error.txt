@@ -1,8 +1,0 @@
-函数: src_hdf_power_manager_1
-尝试次数: 1/5
-============================================================
-error[E0451]: field `_unused` of struct `PmTaskQueue` is private
-  --> src/src_hdf_power_manager.rs:16:87
-   |
-   |                                                                                       ^^^^^^^ private field
-error: could not compile `host__25c1898e1626` (bin "host__25c1898e1626") due to 1 previous error; 10 warnings emitted

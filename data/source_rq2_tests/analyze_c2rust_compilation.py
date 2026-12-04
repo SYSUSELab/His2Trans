@@ -45,10 +45,11 @@ from datetime import datetime
 # 常量定义
 # ============================================================================
 
-# Keep consistent with other analysis scripts / paper tables.
-ALL_PROJECTS = ["ht", "qsort", "quadtree", "buffer", "rgba", "urlparser", "genann", "avl", "zopfli"]
+# OSS8 项目与论文表格保持一致。
+ALL_PROJECTS = ["ht", "qsort", "quadtree", "buffer", "rgba", "urlparser", "genann", "avl"]
 
-BASE_DIR = Path("/data/home/wangshb/c2-rust_framework/ComparisonMethod/test_module/rust_tests")
+BASE_DIR = Path(__file__).resolve().parent
+DEFAULT_TESTS_DIR = BASE_DIR.parent / "test_module_rust_tests"
 
 
 # ============================================================================
@@ -228,7 +229,7 @@ def run_cargo_test(project_dir: Path, timeout: int = 120) -> Dict[str, Any]:
             ]
             is_compilation_error = any(re.search(p, output, re.IGNORECASE) for p in compilation_error_patterns)
 
-            running_test_counts = [int(x) for x in re.findall(r'^running\s+(\d+)\s+tests\b', output, re.MULTILINE)]
+            running_test_counts = [int(x) for x in re.findall(r'^running\s+(\d+)\s+tests?\b', output, re.MULTILINE)]
             expected_total_tests = sum(running_test_counts) if running_test_counts else 0
 
             if not is_compilation_error and proc.returncode != 0:
@@ -1852,7 +1853,7 @@ def main():
     parser.add_argument(
         "--c2rust-tests-dir",
         type=Path,
-        default=Path("/data/home/wangshb/c2-rust_framework/ComparisonMethod/test_module/rust_tests"),
+        default=DEFAULT_TESTS_DIR,
         help="c2rust 外部测试代码目录（包含各项目的 c2rust/test.rs 文件）"
     )
     parser.add_argument(
@@ -1895,15 +1896,7 @@ def main():
 
         if args.test_method == "c2saferrust":
             if not args.method_batch_dir:
-                # 使用默认的最新批次
-                runs_dir = Path("/data/home/wangshb/c2-rust_framework/ComparisonMethod/c2saferrust/runs")
-                batch_dirs = sorted([d for d in runs_dir.iterdir() if d.is_dir() and d.name.startswith("deepseek_batch_")])
-                if batch_dirs:
-                    args.method_batch_dir = batch_dirs[-1]
-                    print(f"使用最新批次: {args.method_batch_dir}")
-                else:
-                    print("错误: 未找到 c2saferrust 批次目录", file=sys.stderr)
-                    sys.exit(1)
+                parser.error("--test-method c2saferrust 需要 --method-batch-dir")
 
             result = analyze_c2saferrust_batch(
                 batch_dir=args.method_batch_dir,

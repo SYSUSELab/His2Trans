@@ -1,8 +1,0 @@
-函数: src_ioserstat_listener_2
-尝试次数: 1/5
-============================================================
-error[E0425]: cannot find value `OnIoServiceEventReceive` in module `crate::compat`
-  --> src/src_ioserstat_listener.rs:25:68
-   |
-   |                                                                    ^^^^^^^^^^^^^^^^^^^^^^^ not found in `crate::compat`
-error: could not compile `shared__541f4e547bdb` (bin "shared__541f4e547bdb") due to 1 previous error

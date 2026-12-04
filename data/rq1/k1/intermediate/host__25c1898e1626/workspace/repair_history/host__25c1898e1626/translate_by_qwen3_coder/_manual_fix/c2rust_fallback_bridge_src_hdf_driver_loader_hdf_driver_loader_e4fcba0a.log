@@ -1,7 +1,0 @@
-cmd: /data/home/wangshb/.cargo/bin/bindgen /data/home/wangshb/c2-rust_framework/translation_outputs/deepseek-coder-ohos5_reuseS1_topk1-again/intermediate/host__25c1898e1626/workspace/.preprocessed/hdf_driver_loader_e4fcba0a.i -o /data/home/wangshb/c2-rust_framework/translation_outputs/deepseek-coder-ohos5_reuseS1_topk1-again/intermediate/host__25c1898e1626/workspace/incremental_work/host__25c1898e1626/translate_by_qwen3_coder/.c2r_c2rust_fallback_bridge/src_hdf_driver_loader/hdf_driver_loader_e4fcba0a.rs --no-layout-tests --no-doc-comments --use-core --default-enum-style=consts --no-prepend-enum-name --no-size_t-is-usize --allowlist-function ^HdfDriverEntryConstruct$ --allowlist-var ^HdfDriverEntryConstruct$ --allowlist-type ^HdfDriverEntryConstruct$ -- -x c -Wno-error -Wno-macro-redefined -Wno-builtin-macro-redefined -Wno-ignored-attributes
-returncode: 0
----- stdout ----
-
----- stderr ----
-clang diag: /data/home/wangshb/c2-rust_framework/translation_outputs/deepseek-coder-ohos5_reuseS1_topk1-again/intermediate/host__25c1898e1626/workspace/.preprocessed/hdf_driver_loader_e4fcba0a.i:1811:23: warning: cast to 'struct HdfDriverEntry *' from smaller integer type 'size_t' (aka 'unsigned int') [-Wint-to-pointer-cast]
-

@@ -1,8 +1,0 @@
-函数: products_default_app_verify_default_2
-尝试次数: 5/5
-============================================================
-error[E0425]: cannot find value `GetUdid` in module `crate::compat`
-  --> src/products_default_app_verify_default.rs:25:58
-   |
-   |                                                          ^^^^^^^ not found in `crate::compat`
-error: could not compile `appverify_lite__e5ebe91a98b9` (bin "appverify_lite__e5ebe91a98b9") due to 1 previous error

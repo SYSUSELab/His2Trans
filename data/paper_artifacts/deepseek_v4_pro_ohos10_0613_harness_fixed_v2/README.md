@@ -20,6 +20,8 @@ python3 data/paper_artifacts/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/script
 
 The default replay recomputes incremental-compilation and unsafe-code metrics from the archived Rust crates, then reuses the verified archived gtest evidence.
 
+Pass `--run-gtest` to rebuild and run the C/C++ tests. The harness reads production headers and helpers from `OHOS_ROOT` (default `data/ohos/ohos_root_min`) and reads upstream tests and GoogleTest from `OHOS_TEST_ROOT` (default `data/ohos/upstream_eval_tests`). A full OpenHarmony tree supplied through `OHOS_ROOT` can provide missing evaluation paths.
+
 ## Script Tests
 
 ```bash

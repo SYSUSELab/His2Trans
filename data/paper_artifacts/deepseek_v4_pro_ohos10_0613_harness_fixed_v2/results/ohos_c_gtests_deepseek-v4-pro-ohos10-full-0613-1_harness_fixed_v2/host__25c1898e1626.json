@@ -222,12 +222,6 @@
   },
   "staticlib": "/tmp/paper_ohos_c_gtest_host__25c1898e1626_3_lvamg7/build/crate/target/release/libhost__25c1898e1626.a",
   "staticlib_symbol_count": 343,
-  "test_symbols_from_rust_staticlib": [
-    "HdfCloseVdi",
-    "HdfGetVdiVersion",
-    "HdfLoadVdi"
-  ],
-  "rust_symbols_covered": true,
   "securec_build": [
     {
       "cmd": [

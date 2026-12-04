@@ -1,9 +1,0 @@
-函数: src_power_state_token_1
-尝试次数: 1/5
-============================================================
-error: dereferencing a null pointer
-  --> src/src_power_state_token.rs:22:53
-   |
-   |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this code causes undefined behavior when executed
-   |
-error: could not compile `host__25c1898e1626` (bin "host__25c1898e1626") due to 1 previous error; 23 warnings emitted

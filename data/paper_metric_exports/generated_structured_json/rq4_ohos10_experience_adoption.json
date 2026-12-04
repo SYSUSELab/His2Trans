@@ -1,0 +1,261 @@
+{
+  "pooled": {
+    "target_prompts": 632,
+    "knowledge_guided_prompts": 530,
+    "interface_prompts": 505,
+    "fragment_prompts": 398,
+    "mapped_functions": 528,
+    "module_structural_reuse": 260,
+    "module_domain_reuse": 430,
+    "knowledge_guided_prompts_rate": 0.8386075949367089,
+    "module_structural_reuse_rate": 0.49242424242424243,
+    "module_domain_reuse_rate": 0.8143939393939394
+  },
+  "projects": [
+    {
+      "project": "host",
+      "target_prompts": 118,
+      "knowledge_guided_prompts": 89,
+      "interface_prompts": 82,
+      "fragment_prompts": 71,
+      "mapped_functions": 89,
+      "module_structural_reuse": 32,
+      "module_domain_reuse": 69
+    },
+    {
+      "project": "appverify_lite",
+      "target_prompts": 163,
+      "knowledge_guided_prompts": 147,
+      "interface_prompts": 134,
+      "fragment_prompts": 114,
+      "mapped_functions": 146,
+      "module_structural_reuse": 89,
+      "module_domain_reuse": 127
+    },
+    {
+      "project": "manager",
+      "target_prompts": 82,
+      "knowledge_guided_prompts": 65,
+      "interface_prompts": 65,
+      "fragment_prompts": 44,
+      "mapped_functions": 64,
+      "module_structural_reuse": 19,
+      "module_domain_reuse": 50
+    },
+    {
+      "project": "shared_541",
+      "target_prompts": 26,
+      "knowledge_guided_prompts": 20,
+      "interface_prompts": 18,
+      "fragment_prompts": 9,
+      "mapped_functions": 20,
+      "module_structural_reuse": 3,
+      "module_domain_reuse": 8
+    },
+    {
+      "project": "posix",
+      "target_prompts": 31,
+      "knowledge_guided_prompts": 28,
+      "interface_prompts": 28,
+      "fragment_prompts": 16,
+      "mapped_functions": 28,
+      "module_structural_reuse": 14,
+      "module_domain_reuse": 24
+    },
+    {
+      "project": "common",
+      "target_prompts": 84,
+      "knowledge_guided_prompts": 71,
+      "interface_prompts": 70,
+      "fragment_prompts": 52,
+      "mapped_functions": 71,
+      "module_structural_reuse": 34,
+      "module_domain_reuse": 55
+    },
+    {
+      "project": "core",
+      "target_prompts": 67,
+      "knowledge_guided_prompts": 55,
+      "interface_prompts": 55,
+      "fragment_prompts": 51,
+      "mapped_functions": 55,
+      "module_structural_reuse": 40,
+      "module_domain_reuse": 53
+    },
+    {
+      "project": "shared_12",
+      "target_prompts": 7,
+      "knowledge_guided_prompts": 7,
+      "interface_prompts": 7,
+      "fragment_prompts": 6,
+      "mapped_functions": 7,
+      "module_structural_reuse": 3,
+      "module_domain_reuse": 4
+    },
+    {
+      "project": "osal",
+      "target_prompts": 7,
+      "knowledge_guided_prompts": 7,
+      "interface_prompts": 6,
+      "fragment_prompts": 6,
+      "mapped_functions": 7,
+      "module_structural_reuse": 1,
+      "module_domain_reuse": 6
+    },
+    {
+      "project": "sapm",
+      "target_prompts": 47,
+      "knowledge_guided_prompts": 41,
+      "interface_prompts": 40,
+      "fragment_prompts": 29,
+      "mapped_functions": 41,
+      "module_structural_reuse": 25,
+      "module_domain_reuse": 34
+    }
+  ],
+  "rows": [
+    {
+      "Module": "host",
+      "target_prompts": "118",
+      "knowledge_guided_prompts": "89",
+      "interface_prompts": "82",
+      "fragment_prompts": "71",
+      "mapped_functions": "89",
+      "module_structural_reuse": "32",
+      "module_domain_reuse": "69",
+      "knowledge_guided_prompts_rate": "",
+      "module_structural_reuse_rate": "",
+      "module_domain_reuse_rate": ""
+    },
+    {
+      "Module": "appverify_lite",
+      "target_prompts": "163",
+      "knowledge_guided_prompts": "147",
+      "interface_prompts": "134",
+      "fragment_prompts": "114",
+      "mapped_functions": "146",
+      "module_structural_reuse": "89",
+      "module_domain_reuse": "127",
+      "knowledge_guided_prompts_rate": "",
+      "module_structural_reuse_rate": "",
+      "module_domain_reuse_rate": ""
+    },
+    {
+      "Module": "manager",
+      "target_prompts": "82",
+      "knowledge_guided_prompts": "65",
+      "interface_prompts": "65",
+      "fragment_prompts": "44",
+      "mapped_functions": "64",
+      "module_structural_reuse": "19",
+      "module_domain_reuse": "50",
+      "knowledge_guided_prompts_rate": "",
+      "module_structural_reuse_rate": "",
+      "module_domain_reuse_rate": ""
+    },
+    {
+      "Module": "shared_541",
+      "target_prompts": "26",
+      "knowledge_guided_prompts": "20",
+      "interface_prompts": "18",
+      "fragment_prompts": "9",
+      "mapped_functions": "20",
+      "module_structural_reuse": "3",
+      "module_domain_reuse": "8",
+      "knowledge_guided_prompts_rate": "",
+      "module_structural_reuse_rate": "",
+      "module_domain_reuse_rate": ""
+    },
+    {
+      "Module": "posix",
+      "target_prompts": "31",
+      "knowledge_guided_prompts": "28",
+      "interface_prompts": "28",
+      "fragment_prompts": "16",
+      "mapped_functions": "28",
+      "module_structural_reuse": "14",
+      "module_domain_reuse": "24",
+      "knowledge_guided_prompts_rate": "",
+      "module_structural_reuse_rate": "",
+      "module_domain_reuse_rate": ""
+    },
+    {
+      "Module": "common",
+      "target_prompts": "84",
+      "knowledge_guided_prompts": "71",
+      "interface_prompts": "70",
+      "fragment_prompts": "52",
+      "mapped_functions": "71",
+      "module_structural_reuse": "34",
+      "module_domain_reuse": "55",
+      "knowledge_guided_prompts_rate": "",
+      "module_structural_reuse_rate": "",
+      "module_domain_reuse_rate": ""
+    },
+    {
+      "Module": "core",
+      "target_prompts": "67",
+      "knowledge_guided_prompts": "55",
+      "interface_prompts": "55",
+      "fragment_prompts": "51",
+      "mapped_functions": "55",
+      "module_structural_reuse": "40",
+      "module_domain_reuse": "53",
+      "knowledge_guided_prompts_rate": "",
+      "module_structural_reuse_rate": "",
+      "module_domain_reuse_rate": ""
+    },
+    {
+      "Module": "shared_12",
+      "target_prompts": "7",
+      "knowledge_guided_prompts": "7",
+      "interface_prompts": "7",
+      "fragment_prompts": "6",
+      "mapped_functions": "7",
+      "module_structural_reuse": "3",
+      "module_domain_reuse": "4",
+      "knowledge_guided_prompts_rate": "",
+      "module_structural_reuse_rate": "",
+      "module_domain_reuse_rate": ""
+    },
+    {
+      "Module": "osal",
+      "target_prompts": "7",
+      "knowledge_guided_prompts": "7",
+      "interface_prompts": "6",
+      "fragment_prompts": "6",
+      "mapped_functions": "7",
+      "module_structural_reuse": "1",
+      "module_domain_reuse": "6",
+      "knowledge_guided_prompts_rate": "",
+      "module_structural_reuse_rate": "",
+      "module_domain_reuse_rate": ""
+    },
+    {
+      "Module": "sapm",
+      "target_prompts": "47",
+      "knowledge_guided_prompts": "41",
+      "interface_prompts": "40",
+      "fragment_prompts": "29",
+      "mapped_functions": "41",
+      "module_structural_reuse": "25",
+      "module_domain_reuse": "34",
+      "knowledge_guided_prompts_rate": "",
+      "module_structural_reuse_rate": "",
+      "module_domain_reuse_rate": ""
+    },
+    {
+      "Module": "Pooled",
+      "target_prompts": "632",
+      "knowledge_guided_prompts": "530",
+      "interface_prompts": "505",
+      "fragment_prompts": "398",
+      "mapped_functions": "528",
+      "module_structural_reuse": "260",
+      "module_domain_reuse": "430",
+      "knowledge_guided_prompts_rate": "83.86",
+      "module_structural_reuse_rate": "49.24",
+      "module_domain_reuse_rate": "81.44"
+    }
+  ]
+}

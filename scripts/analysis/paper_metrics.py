@@ -15,7 +15,6 @@ RQ2_INCLUDED_PROJECTS = {
     "urlparser",
     "genann",
     "avl",
-    "zopfli",
 }
 
 

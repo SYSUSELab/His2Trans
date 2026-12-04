@@ -1,9 +1,0 @@
-函数: src_hdf_device_object_4
-尝试次数: 3/5
-============================================================
-error: dereferencing a null pointer
-  --> src/src_hdf_device_object.rs:75:52
-   |
-   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this code causes undefined behavior when executed
-   |
-error: could not compile `host__25c1898e1626` (bin "host__25c1898e1626") due to 1 previous error; 59 warnings emitted

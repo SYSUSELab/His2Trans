@@ -62,8 +62,7 @@ LOCAL_INCLUDE := $(USB_PNP_NOTIFY_ROOT)/include \
 
 LOCAL_SRCS += $(USB_PNP_NOTIFY_ROOT)/src/usb_pnp_notify.c \
               $(USB_PNP_NOTIFY_ROOT)/src/usb_pnp_manager.c \
-              $(FRAMEWORKS_USB_DDK_HOST)/src/usb_ddk_pnp_loader.c \
-              $(USB_PNP_NOTIFY_ROOT)/src/usb_test_pnp_notify.c
+              $(FRAMEWORKS_USB_DDK_HOST)/src/usb_ddk_pnp_loader.c
 endif
 
 ifeq ($(LOSCFG_DRIVERS_HDF_USB_HOST_DEMO_TEST), y)

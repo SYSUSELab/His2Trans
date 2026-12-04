@@ -1,5 +1,8 @@
+# 核对论文指标导出、归档输入和已发布的测试口径。
+
 import json
 import importlib.util
+import re
 import unittest
 from pathlib import Path
 
@@ -136,21 +139,23 @@ class PaperMetricTests(unittest.TestCase):
 
     def test_rq2_build_scripts_use_repo_relative_include_paths(self) -> None:
         build_scripts = sorted(
-            (export_current_plot_metrics.REPO_ROOT / "data" / "rq2").rglob("build.rs")
+            (export_current_plot_metrics.OSS8_ARCHIVE_JSON.parents[1] / "projects").glob("*/build.rs")
         )
         self.assertTrue(build_scripts)
+        accessor_scripts = []
         for path in build_scripts:
             text = path.read_text(encoding="utf-8")
             if 'native/c2r_accessors.c' not in text:
                 continue
-            forbidden_repo_path = "/" + "data/" + "home/wangshb/His2Trans"
-            self.assertNotIn(forbidden_repo_path, text)
-            self.assertIn('manifest_dir.join("native/include")', text)
+            accessor_scripts.append(path)
+            self.assertTrue((path.parent / "native" / "include").is_dir(), path)
+            self.assertRegex(text, r'(?:include|join)\("native/include"\)', path)
+        self.assertTrue(accessor_scripts)
 
     def test_paper_artifact_runtime_inputs_use_repo_relative_paths(self) -> None:
         repo_root = export_current_plot_metrics.REPO_ROOT
         artifact_roots = [
-            repo_root / "data" / "paper_artifacts" / "deepseek_v4_pro_oss8_0613_rq2_100pct_minimal",
+            repo_root / "data" / "paper_artifacts" / "deepseek_v4_pro_oss8_rq2_minimal",
             repo_root / "data" / "paper_artifacts" / "deepseek_v4_pro_ohos10_0613_harness_fixed_v2",
         ]
         forbidden_paths = ["/" + "data/" + "home/wangshb", "/" + "home/" + "wangshb"]
@@ -183,22 +188,58 @@ class PaperMetricTests(unittest.TestCase):
                     break
         self.assertEqual(offenders, [])
 
-    def test_rq2_active_test_inputs_exclude_bzip2(self) -> None:
+    def test_rq2_active_test_inputs_match_oss8(self) -> None:
         repo_root = export_current_plot_metrics.REPO_ROOT
-        manifest = json.loads(
-            (repo_root / "data" / "test_module_rust_tests" / "manifest.json").read_text(encoding="utf-8")
+        test_root = repo_root / "data" / "test_module_rust_tests"
+        manifest = json.loads((test_root / "manifest.json").read_text(encoding="utf-8"))
+        targets = export_current_plot_metrics.OSS8_TEST_COUNTS
+        self.assertEqual(manifest["target_counts"], targets)
+        self.assertEqual(set(manifest["projects"]), targets.keys())
+        for relative in ("test_module_rust_tests", "source_rq2_tests"):
+            directories = {
+                path.name
+                for path in (repo_root / "data" / relative).iterdir()
+                if path.is_dir() and not path.name.startswith("_")
+            }
+            self.assertEqual(directories, targets.keys())
+
+    def test_c2rust_baseline_matches_verified_oss8_counts(self) -> None:
+        repo = export_current_plot_metrics.REPO_ROOT
+        evidence = export_current_plot_metrics.load_json(repo / "data/source_rq2_tests/c2rust_analysis.json")
+        comparisons = export_current_plot_metrics.load_json(export_current_plot_metrics.METHOD_SUMMARY_JSON)
+        c2rust = next(row for row in comparisons["summaries"]["OSS8"] if row["method"] == "C2Rust")
+        benchmark = export_current_plot_metrics.OSS8_ARCHIVE_JSON.parents[1] / "tests/source_rq2_tests"
+        for row in c2rust["projects"]:
+            project = row["project"]
+            with self.subTest(project=project):
+                observed = evidence["projects"][project]["c2rust_test_results"]
+                fixture = (benchmark / project / "c2r/test.rs").read_text(encoding="utf-8")
+                cases = re.findall(r"#\[test\]\s*fn\s+(\w+)", fixture)
+                self.assertTrue(observed["compilation_succeeded"])
+                self.assertEqual(row["tests"]["num"], observed["tests_passed"])
+                self.assertEqual(row["tests"]["den"], observed["total_tests"])
+                self.assertEqual(len(cases), observed["total_tests"])
+                self.assertEqual(observed["function_test_results"], dict.fromkeys(cases, "ok"))
+
+    def test_revision_tables_keep_module_evidence(self) -> None:
+        metrics = export_current_plot_metrics.compute_actual_metrics(
+            export_current_plot_metrics.DEFAULT_STRUCTURED_DIR
         )
-        self.assertNotIn("bzip2", manifest.get("target_counts", {}))
-        self.assertNotIn("bzip2", manifest.get("projects", {}))
-        self.assertFalse((repo_root / "data" / "test_module_rust_tests" / "bzip2").exists())
-        self.assertFalse((repo_root / "data" / "source_rq2_tests" / "bzip2").exists())
+        self.assertEqual(metrics["rq1"]["RustPrint"]["RequiredUnsafe"], 3.12)
+        self.assertEqual(metrics["rq2"]["RustPrint"]["TestPass"], 93.75)
+        self.assertEqual(metrics["kb_transfer"]["Claude Code + KB"]["TestPass"], 83.92)
+        adoption = metrics["adoption"]
+        self.assertEqual(len(adoption), 11)
+        self.assertEqual(adoption["Pooled"]["module_domain_reuse_rate"], 81.44)
+        self.assertEqual(adoption["Pooled"]["mapped_functions"], 528)
+        self.assertEqual(adoption["host"]["target_prompts"], 118)
 
     def test_archived_oss8_summary_uses_paper_macro_average(self) -> None:
         script_path = (
             Path(__file__).resolve().parents[1]
             / "data"
             / "paper_artifacts"
-            / "deepseek_v4_pro_oss8_0613_rq2_100pct_minimal"
+            / "deepseek_v4_pro_oss8_rq2_minimal"
             / "scripts"
             / "run_archived_oss8_metrics.py"
         )

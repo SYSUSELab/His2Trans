@@ -1,8 +1,0 @@
-函数: src_app_verify_6
-尝试次数: 1/5
-============================================================
-error[E0606]: casting `&mut compat::stat` as `*mut libc::stat` is invalid
-   --> src/src_app_verify.rs:157:35
-    |
-    |                                   ^^^^^^^^^^^^^^^^^^^^^
-error: could not compile `appverify_lite__e5ebe91a98b9` (bin "appverify_lite__e5ebe91a98b9") due to 1 previous error; 7 warnings emitted

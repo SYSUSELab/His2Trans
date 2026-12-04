@@ -1,8 +1,0 @@
-函数: src_app_verify_38
-尝试次数: 4/5
-============================================================
-error: cannot find macro `__FUNCTION__` in this scope
-   --> src/src_app_verify.rs:433:174
-    |
-    |                                                                                                                                                                              ^^^^^^^^^^^^
-error: could not compile `appverify_lite__e5ebe91a98b9` (bin "appverify_lite__e5ebe91a98b9") due to 1 previous error

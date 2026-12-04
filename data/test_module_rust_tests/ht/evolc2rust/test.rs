@@ -8,8 +8,7 @@ use crate::src::ht_c::*;
 use libc::{c_char, c_void};
 use std::ffi::CString;
 
-#[test]
-fn test_hash_new_and_free() {
+fn check_hash_new_and_free() {
     unsafe {
         let h = hash_new();
         assert!(!h.is_null(), "hash_new 应该返回有效指针");
@@ -17,8 +16,7 @@ fn test_hash_new_and_free() {
     }
 }
 
-#[test]
-fn test_hash_set_get_has_del_size_clear() {
+fn check_hash_set_get_has_del_size_clear() {
     unsafe {
         let h = hash_new();
         assert!(!h.is_null());
@@ -62,8 +60,7 @@ fn test_hash_set_get_has_del_size_clear() {
     }
 }
 
-#[test]
-fn test_kh_iteration_api() {
+fn check_kh_iteration_api() {
     unsafe {
         let h = hash_new();
         assert!(!h.is_null());
@@ -104,3 +101,9 @@ fn test_kh_iteration_api() {
     }
 }
 
+#[test]
+fn test_hash_table_api() {
+    check_hash_new_and_free();
+    check_hash_set_get_has_del_size_clear();
+    check_kh_iteration_api();
+}

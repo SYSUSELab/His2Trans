@@ -1,7 +1,0 @@
-{
-  "generated_at": "2026-01-12T16:14:06",
-  "project": "buffer",
-  "file_group": "src_buffer",
-  "reason": "c2rust_fallback_module_failed_cargo_check",
-  "error_head": "error[E0425]: cannot find type `VaListImpl` in module `core::ffi`\n   --> src/__c2r_generated/c2rust_fallback/src_buffer.rs:193:30\n    |\n    |                              ^^^^^^^^^^ not found in `core::ffi`\nerror[E0425]: cannot find type `VaListImpl` in module `core::ffi`\n   --> src/__c2r_generated/c2rust_fallback/src_buffer.rs:194:32\n    |\n    |                                ^^^^^^^^^^ not found in `core::ffi`\nerror[E0658]: C-variadic functions are unstable\n   --> src/__c2r_generated/c2rust_fallback/src_buffer.rs:188:1\n    |\n    | |_^\n    |\n    = help: add `#![feature(c_variadic)]` to the crate attributes to enable\nerror[E0658]: use of unstable library feature `c_variadic`: the `c_variadic` feature has not been properly tested on all supported platforms\n  --> src/__c2r_generated/c2rust_fallback/src_buffer.rs:45:16\n   |\n   |                ^^^^^^^^^^^^^^^^^^^\n   |\n   = help: add `#![feature(c_variadic)]` to the crate attributes to enable\nerror: could not compile `buffer` (bin \"buffer\") due to 4 previous errors"
-}

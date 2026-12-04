@@ -285,17 +285,6 @@
   },
   "staticlib": "/tmp/paper_ohos_c_gtest_shared__541f4e547bdb_oou7a0bf/build/crate/target/release/libshared__541f4e547bdb.a",
   "staticlib_symbol_count": 348,
-  "test_symbols_from_rust_staticlib": [
-    "HdfDeviceInfoConstruct",
-    "HdfDeviceInfoDelete",
-    "HdfDeviceInfoFreeInstance",
-    "HdfDeviceInfoNewInstance",
-    "HdfObjectManagerFreeObject",
-    "HdfObjectManagerGetObject",
-    "ServiceStatusMarshalling",
-    "ServiceStatusUnMarshalling"
-  ],
-  "rust_symbols_covered": true,
   "securec_build": [
     {
       "cmd": [

@@ -16,7 +16,7 @@ Primary rate policy: macro project average, i.e. sum the 10 per-project rates an
 |---|---:|---:|---:|---:|---|
 | A1 | 483/495 (97.58%) | 63/265 (23.77%) | 11496/68580 (16.76%) | 5120/68580 (7.47%) | no compiler-driven incremental repair; no post-repair agent |
 | A2 | 631/631 (100.00%) | 252/259 (97.30%) | 15001/64830 (23.14%) | 6667/64830 (10.28%) | no post-repair agent |
-| A3 | 722/722 (100.00%) | 252/259 (97.30%) | 10659/64677 (16.48%) | 5467/64677 (8.45%) | uses RQ2 replacement output deepseek-v4-pro-ohos10-full-0613-1_harness_fixed_v2 as requested |
+| A3 | 722/722 (100.00%) | 252/259 (97.30%) | 10659/64677 (16.48%) | 5467/64677 (8.45%) | A2 + project-level multi-channel refinement agent (full His2Trans) |
 
 ## Per-project detail
 
@@ -57,6 +57,6 @@ Primary rate policy: macro project average, i.e. sum the 10 per-project rates an
 
 | Group | Incremental compile JSON | GTest summary JSON | Unsafe JSON |
 |---|---|---|---|
-| A1 | `/data/home/wangshb/c2-rust_framework/paper_experiments/results/incremental_compile_ablation-ohos10-a1-initial-translation.json` | `/data/home/wangshb/c2-rust_framework/paper_experiments/results/ablation_ohos10_a1_initial_translation_gtests/summary.json` | `/data/home/wangshb/c2-rust_framework/paper_experiments/results/required_unsafe_ablation-ohos10-a1-initial-translation.json` |
-| A2 | `/data/home/wangshb/c2-rust_framework/paper_experiments/results/incremental_compile_ablation-ohos10-a2-incremental-repair.json` | `/data/home/wangshb/c2-rust_framework/paper_experiments/results/ablation_ohos10_a2_incremental_repair_gtests/summary.json` | `/data/home/wangshb/c2-rust_framework/paper_experiments/results/required_unsafe_ablation-ohos10-a2-incremental-repair.json` |
-| A3 | `/data/home/wangshb/c2-rust_framework/paper_experiments/results/incremental_compile_deepseek-v4-pro-ohos10-full-0613-1.json` | `/data/home/wangshb/c2-rust_framework/paper_experiments/results/ablation_ohos10_a3_post_agent_gtests/summary.json` | `/data/home/wangshb/c2-rust_framework/paper_experiments/results/required_unsafe_deepseek-v4-pro-ohos10-full-0613-1.json` |
+| A1 | `experiment://paper_experiments/results/incremental_compile_ablation-ohos10-a1-initial-translation.json` | `experiment://paper_experiments/results/ablation_ohos10_a1_initial_translation_gtests/summary.json` | `experiment://paper_experiments/results/required_unsafe_ablation-ohos10-a1-initial-translation.json` |
+| A2 | `experiment://paper_experiments/results/incremental_compile_ablation-ohos10-a2-incremental-repair.json` | `experiment://paper_experiments/results/ablation_ohos10_a2_incremental_repair_gtests/summary.json` | `experiment://paper_experiments/results/required_unsafe_ablation-ohos10-a2-incremental-repair.json` |
+| A3 | `experiment://paper_experiments/results/incremental_compile_deepseek-v4-pro-ohos10-full-0613-1.json` | `experiment://paper_experiments/results/ablation_ohos10_a3_post_agent_gtests/summary.json` | `experiment://paper_experiments/results/required_unsafe_deepseek-v4-pro-ohos10-full-0613-1.json` |

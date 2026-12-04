@@ -49,7 +49,6 @@ hdf_driver(module_name) {
       "$FRAMEWORKS_USB_DDK_HOST/src/usb_ddk_pnp_loader.c",
       "src/usb_pnp_manager.c",
       "src/usb_pnp_notify.c",
-      "src/usb_test_pnp_notify.c",
     ]
     include_dirs += [
       "$USB_PNP_NOTIFY_SHARED_ROOT/include",

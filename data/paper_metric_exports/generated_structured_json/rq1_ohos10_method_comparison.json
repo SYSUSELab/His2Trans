@@ -15,6 +15,13 @@
       "RequiredUnsafe": "14.00"
     },
     {
+      "Method": "RustPrint",
+      "ICompRate": "80.00",
+      "TestPass": "40.25",
+      "Unsafe": "6.19",
+      "RequiredUnsafe": "3.12"
+    },
+    {
       "Method": "C2Rust",
       "ICompRate": "99.58",
       "TestPass": "67.50",

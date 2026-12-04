@@ -1,0 +1,4 @@
+Method,ICompRate,TestPass,Unsafe
+Claude Code-only,100.00,80.08,33.67
+Claude Code + KB,100.00,83.92,32.05
+His2Trans,100.00,94.92,16.35

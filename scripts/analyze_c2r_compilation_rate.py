@@ -2,7 +2,7 @@
 """
 后处理脚本：计算 C2R 增量翻译的函数级可编译率
 
-适用于当前仓库 `data/rq2/*` 下导出的通用 benchmark 结果
+适用于包含 intermediate 和 results 子目录的翻译运行结果
 
 功能特性:
 - 分析函数级编译成功率（一次通过 / 修复后通过 / 失败回退）
@@ -70,7 +70,6 @@ DISPLAY_PROJECT_ORDER: List[str] = [
     "urlparser",
     "genann",
     "avl",
-    "zopfli",
 ]
 _DISPLAY_PROJECT_ORDER_INDEX: Dict[str, int] = {name: i for i, name in enumerate(DISPLAY_PROJECT_ORDER)}
 
@@ -82,7 +81,6 @@ def iter_projects_in_display_order(projects: Dict[str, Any]) -> List[Tuple[str, 
         key=lambda kv: (_DISPLAY_PROJECT_ORDER_INDEX.get(kv[0], 1_000_000), kv[0]),
     )
 
-DEFAULT_RUN_DIR = _HIS2TRANS_ROOT / "data" / "rq2" / "deepseek"
 
 
 # ============================================================================
@@ -2987,7 +2985,7 @@ def main() -> None:
     parser.add_argument(
         "--run-dir",
         type=Path,
-        default=DEFAULT_RUN_DIR,
+        required=True,
         help="翻译运行目录（包含 intermediate 和 results 子目录）"
     )
     parser.add_argument(

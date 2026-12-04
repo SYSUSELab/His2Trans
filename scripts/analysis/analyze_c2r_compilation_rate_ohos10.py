@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 统计 OHOS10 翻译指标，并按需运行独立评测树中的上游测试。
 """
 OHOS(10) evaluation for *our framework* outputs.
 
@@ -61,6 +62,10 @@ def iter_projects_in_display_order(projects: Dict[str, Any]) -> List[Tuple[str, 
 # =============================================================================
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+ARCHIVE_SCRIPTS = REPO_ROOT / "data/paper_artifacts/deepseek_v4_pro_ohos10_0613_harness_fixed_v2/scripts"
+sys.path.insert(0, str(ARCHIVE_SCRIPTS))
+from ohos_c_gtest_harness import GTEST_DIR, OHOS_TEST_ROOT, evaluation_path, project_test_dir
+
 DEFAULT_HUAWEI_PROJECTS_TSV = Path(
     os.environ.get(
         "HUAWEI_PROJECTS_TSV",
@@ -673,14 +678,14 @@ def _default_ohos_test_include_dirs(ohos_root: Path) -> List[Path]:
     dirs.append(ohos_root / "drivers/hdf_core/adapter/uhdf2/ipc/include")
 
     # HDF unit test headers (e.g., hdf_uhdf_test.h)
-    dirs.append(ohos_root / "drivers/hdf_core/framework/test/unittest/include")
-    dirs.append(ohos_root / "drivers/hdf_core/framework/test/unittest/pm")
-    dirs.append(ohos_root / "drivers/hdf_core/framework/test/unittest/manager")
-    dirs.append(ohos_root / "drivers/hdf_core/framework/test/unittest/osal")
+    dirs.append(evaluation_path("drivers/hdf_core/framework/test/unittest/include", ohos_root, OHOS_TEST_ROOT))
+    dirs.append(evaluation_path("drivers/hdf_core/framework/test/unittest/pm", ohos_root, OHOS_TEST_ROOT))
+    dirs.append(evaluation_path("drivers/hdf_core/framework/test/unittest/manager", ohos_root, OHOS_TEST_ROOT))
+    dirs.append(evaluation_path("drivers/hdf_core/framework/test/unittest/osal", ohos_root, OHOS_TEST_ROOT))
 
     # Audio model unit test headers (sapm tests depend on these).
-    dirs.append(ohos_root / "drivers/hdf_core/framework/model/audio/common/test/unittest/common")
-    dirs.append(ohos_root / "drivers/hdf_core/framework/model/audio/core/test/unittest/common")
+    dirs.append(evaluation_path("drivers/hdf_core/framework/model/audio/common/test/unittest/common", ohos_root, OHOS_TEST_ROOT))
+    dirs.append(evaluation_path("drivers/hdf_core/framework/model/audio/core/test/unittest/common", ohos_root, OHOS_TEST_ROOT))
 
     # IPC/SAMGR headers pulled by some manager tests.
     dirs.append(ohos_root / "foundation/communication/ipc/interfaces/innerkits/ipc_core/include")
@@ -700,9 +705,9 @@ def _default_ohos_test_include_dirs(ohos_root: Path) -> List[Path]:
     dirs.append(ohos_root / "third_party/mbedtls/port/config/compat_posix")
 
     # googletest
-    dirs.append(ohos_root / "third_party/googletest/googletest/include")
-    dirs.append(ohos_root / "third_party/googletest/googlemock/include")
-    dirs.append(ohos_root / "third_party/googletest/googletest")  # for gtest-all.cc includes "src/..."
+    dirs.append(evaluation_path("third_party/googletest/googletest/include", ohos_root, OHOS_TEST_ROOT))
+    dirs.append(evaluation_path("third_party/googletest/googlemock/include", ohos_root, OHOS_TEST_ROOT))
+    dirs.append(evaluation_path("third_party/googletest/googletest", ohos_root, OHOS_TEST_ROOT))  # for gtest-all.cc includes "src/..."
 
     # Extra includes sometimes needed by tests.
     dirs.append(ohos_root / "base/hiviewdfx/hilog/interfaces/native/innerkits/include")
@@ -721,6 +726,13 @@ def _parse_gtest_counts(output: str) -> Tuple[int, int]:
     if m:
         failed = int(m.group(1))
     return passed, failed
+
+
+def _resolve_test_project_dir(project_name: str, source_project_dir: Path, ohos_root: Path) -> Path:
+    """优先使用显式项目自带的测试，并支持仓库的独立评测树。"""
+    if any((source_project_dir / name).is_dir() for name in ("test", "unittest")):
+        return source_project_dir
+    return project_test_dir(project_name, source_project_dir, ohos_root, OHOS_TEST_ROOT)
 
 
 def _collect_ohos_test_sources(source_project_dir: Path) -> Tuple[List[Path], List[Path], Optional[str]]:
@@ -1640,8 +1652,9 @@ def run_ohos_unit_tests(
     # Collect test sources and sample sources (fixtures).
     # NOTE: we allow the caller to provide a filtered set of test sources
     # (e.g., host-runnable subset) so we can separate QEMU-required tests.
+    test_project_dir = _resolve_test_project_dir(project_name, source_project_dir, ohos_root)
     if test_srcs is None or sample_srcs is None:
-        all_tests, all_samples, err = _collect_ohos_test_sources(source_project_dir)
+        all_tests, all_samples, err = _collect_ohos_test_sources(test_project_dir)
         if err:
             result["error"] = err
             return result
@@ -1653,7 +1666,7 @@ def run_ohos_unit_tests(
         result["error"] = "no C/C++ test sources found"
         return result
 
-    gtest_root = ohos_root / "third_party/googletest/googletest"
+    gtest_root = evaluation_path(GTEST_DIR, ohos_root, OHOS_TEST_ROOT)
     gtest_all = gtest_root / "src/gtest-all.cc"
     gtest_main = gtest_root / "src/gtest_main.cc"
     # NOTE: OHOS' gtest-all.cc already includes hwext/gtest-ext.cc; compiling it separately causes ODR violations.
@@ -1734,10 +1747,9 @@ def run_ohos_unit_tests(
             encoding="utf-8",
         )
 
-        include_dirs: List[Path] = [build_dir]  # for <linux/ashmem.h> stub
+        include_dirs: List[Path] = [build_dir]
+        include_dirs.extend(d for d in (source_project_dir / "include", source_project_dir / "src") if d.is_dir())
         for rel in (
-            "include",
-            "src",
             "test",
             "test/unittest",
             "test/unittest/common",
@@ -1746,7 +1758,7 @@ def run_ohos_unit_tests(
             "unittest/src",
             "unittest/packets",
         ):
-            d = source_project_dir / rel
+            d = test_project_dir / rel
             if d.is_dir():
                 include_dirs.append(d)
         include_dirs.extend(_default_ohos_test_include_dirs(ohos_root))
@@ -2493,7 +2505,8 @@ def main() -> int:
                 # Split tests into:
                 # - host-runnable subset (best-effort): does NOT call HdfTestOpenService / use hdf_uhdf_test.h
                 # - QEMU/device required: depends on HDF test service runtime
-                all_tests, all_samples, err = _collect_ohos_test_sources(src_dir)
+                test_project_dir = _resolve_test_project_dir(project_name, src_dir, ohos_root)
+                all_tests, all_samples, err = _collect_ohos_test_sources(test_project_dir)
                 if err:
                     proj_res["ohos_unit_tests"] = {"executed": False, "compiled": False, "error": err}
                 else:
@@ -2525,7 +2538,7 @@ def main() -> int:
                     proj_res["ohos_tests_split"] = {
                         "host_test_files": len(host_tests),
                         "qemu_test_files": len(qemu_tests),
-                        "qemu_test_files_list": [str(p.relative_to(src_dir)) for p in qemu_tests],
+                        "qemu_test_files_list": [str(p.relative_to(test_project_dir)) for p in qemu_tests],
                     }
 
                     if not host_tests:
@@ -2536,7 +2549,7 @@ def main() -> int:
                             "skipped": True,
                             "needs_qemu": True,
                             "error": "该项目的 gtest 依赖 OHOS 运行时/服务/IPC/内核节点（建议在 OHOS QEMU/真机环境跑），已跳过主机侧执行。",
-                            "qemu_test_files": [str(p.relative_to(src_dir)) for p in qemu_tests],
+                            "qemu_test_files": [str(p.relative_to(test_project_dir)) for p in qemu_tests],
                         }
                     else:
                         ohos_attempted += 1
@@ -2570,7 +2583,7 @@ def main() -> int:
                                 sample_srcs=all_samples,
                                 timeout=args.ohos_test_timeout,
                             )
-                            ut["skipped_qemu_test_files"] = [str(p.relative_to(src_dir)) for p in qemu_tests]
+                            ut["skipped_qemu_test_files"] = [str(p.relative_to(test_project_dir)) for p in qemu_tests]
                             proj_res["ohos_unit_tests"] = ut
                             if ut.get("compiled"):
                                 ohos_compiled += 1
@@ -2584,7 +2597,8 @@ def main() -> int:
             if not src_dir:
                 proj_res["derived_rust_tests"] = {"executed": False, "error": "project not in huawei_projects.tsv"}
             else:
-                all_tests, _, err = _collect_ohos_test_sources(src_dir)
+                test_project_dir = _resolve_test_project_dir(project_name, src_dir, ohos_root)
+                all_tests, _, err = _collect_ohos_test_sources(test_project_dir)
                 if err:
                     proj_res["derived_rust_tests"] = {"executed": False, "error": err}
                 else:
